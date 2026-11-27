@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- App-Symbol: Weltraum mit Planet und Sternbild-Dreieck. Erzeugt von werkzeuge/icons-erzeugen.ps1 -->
+  <defs>
+    <linearGradient id="raum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12082e"/><stop offset="1" stop-color="#2b1170"/></linearGradient>
+    <radialGradient id="leuchten"><stop offset="0" stop-color="#7a4dff" stop-opacity="0.55"/><stop offset="1" stop-color="#7a4dff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4ecd"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#raum)"/>
+  <circle cx="338" cy="179" r="220" fill="url(#leuchten)"/>
+  <circle cx="60" cy="70" r="4" fill="#ffffff" fill-opacity="0.9"/>
+  <circle cx="120" cy="140" r="2.5" fill="#ffffff" fill-opacity="0.63"/>
+  <circle cx="180" cy="60" r="3" fill="#ffffff" fill-opacity="0.78"/>
+  <circle cx="90" cy="220" r="2" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="240" cy="110" r="2.5" fill="#ffffff" fill-opacity="0.71"/>
+  <circle cx="420" cy="70" r="3" fill="#ffffff" fill-opacity="0.82"/>
+  <circle cx="470" cy="140" r="2" fill="#ffffff" fill-opacity="0.59"/>
+  <circle cx="460" cy="300" r="3.5" fill="#ffffff" fill-opacity="0.86"/>
+  <circle cx="400" cy="380" r="2.5" fill="#ffffff" fill-opacity="0.67"/>
+  <circle cx="470" cy="440" r="3" fill="#ffffff" fill-opacity="0.78"/>
+  <circle cx="350" cy="450" r="2" fill="#ffffff" fill-opacity="0.59"/>
+  <circle cx="300" cy="300" r="2" fill="#ffffff" fill-opacity="0.51"/>
+  <circle cx="40" cy="160" r="2.5" fill="#ffffff" fill-opacity="0.67"/>
+  <circle cx="150" cy="470" r="2.5" fill="#ffffff" fill-opacity="0.63"/>
+  <circle cx="60" cy="440" r="2" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="270" cy="40" r="2" fill="#ffffff" fill-opacity="0.59"/>
+  <g transform="rotate(-20 195 335)">
+    <path d="M25 335 A170 45 0 0 1 365 335" fill="none" stroke="#3de8ff" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <circle cx="195" cy="335" r="110" fill="url(#planet)"/>
+  <g transform="rotate(-20 195 335)">
+    <path d="M365 335 A170 45 0 0 1 25 335" fill="none" stroke="#3de8ff" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <polygon points="330,92 245,232 440,212" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="330" cy="92" r="22" fill="#ffffff" fill-opacity="0.25"/>
+  <circle cx="330" cy="92" r="11" fill="#ffffff"/>
+  <circle cx="245" cy="232" r="22" fill="#ffffff" fill-opacity="0.25"/>
+  <circle cx="245" cy="232" r="11" fill="#ffffff"/>
+  <circle cx="440" cy="212" r="22" fill="#ffffff" fill-opacity="0.25"/>
+  <circle cx="440" cy="212" r="11" fill="#ffffff"/>
+  <circle cx="338" cy="179" r="20" fill="#ffe066" fill-opacity="0.3"/>
+  <circle cx="338" cy="179" r="10" fill="#ffe066"/>
+</svg>

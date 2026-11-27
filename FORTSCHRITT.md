@@ -42,10 +42,15 @@ Handy.
       „Bearbeiten“ öffnet den Tag im Formular. Lädt bei jedem Öffnen neu.
       Getestet mit nachgespielten GitHub-Antworten (Reihenfolge, Filter,
       eingeschleuster HTML-Code wird nur als Text gezeigt).
+- [x] Schritt 5 – Installierbar: `manifest.json`, `sw.js` (erst Netz, sonst
+      Zwischenspeicher; GitHub-API wird nie gespeichert), Anmeldung in `app.js`,
+      buntes Weltraum-Symbol (Planet + Sternbild-Dreieck) als SVG und PNG,
+      erzeugt mit `werkzeuge/icons-erzeugen.ps1`.
+      Getestet in Edge: Service Worker aktiv, 14 Dateien gespeichert, keine
+      GitHub-Antworten im Speicher, App öffnet sich auch bei abgeschaltetem Server.
 
 ## Als Nächstes
 
-- [ ] Schritt 5 – Installierbar (Manifest, Service Worker, App-Symbol)
 - [ ] Schritt 6 – Hochladen, GitHub Pages aktivieren, Test am Handy
 
 ## Offene Fragen

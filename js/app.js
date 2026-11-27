@@ -56,7 +56,18 @@ function zeigeHeutigesDatum() {
   document.getElementById('heute-datum').textContent = text;
 }
 
+// Meldet den Service Worker (sw.js) an. Er macht die App installierbar und
+// sorgt dafür, dass sich die Oberfläche auch ohne Netz öffnet.
+function meldeServiceWorkerAn() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch((fehler) => {
+      console.warn('Service Worker konnte nicht angemeldet werden:', fehler);
+    });
+  }
+}
+
 // --- Start ---
+meldeServiceWorkerAn();
 window.addEventListener('hashchange', zeigeAktuelleSeite);
 zeigeHeutigesDatum();
 initEinstellungen();

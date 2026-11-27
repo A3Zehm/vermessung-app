@@ -79,6 +79,13 @@ Der Auftraggeber kann **nicht programmieren**. Deshalb:
 - **Dark Mode** als Standard.
 - Alle Pfade **relativ** (`./…`), weil die App unter `/vermessung-app/` läuft.
 - Datum immer in **lokaler Zeit** bilden, nicht mit `toISOString()` (UTC).
+- **Service Worker (`sw.js`):** Neue App-Dateien in `APP_DATEIEN` eintragen und
+  `VERSION` erhöhen. Strategie „erst Netz, sonst Zwischenspeicher“ beibehalten;
+  Anfragen an andere Adressen (GitHub-API) nie abfangen oder speichern.
+- **App-Symbole** werden mit `werkzeuge/icons-erzeugen.ps1` erzeugt (SVG + PNG
+  aus einer Beschreibung). Symbol ändern = Skript ändern und neu ausführen.
+- Der eingebaute Claude-Browser kann keine Service Worker starten. PWA-Tests
+  laufen in Edge (unsichtbar, über die Entwickler-Schnittstelle) oder beim Nutzer.
 
 ## Datenformat im Daten-Repository
 
@@ -87,11 +94,11 @@ Datei schon, wird sie aktualisiert (mit ihrer `sha`), nie doppelt angelegt.
 
 ```markdown
 ---
-datum: 2026-11-27
-tagestyp: Außendienst
+datum: 2026-01-15
+tagestyp: Innendienst
 ---
 
-# Tagesabschluss 27.11.2026
+# Tagesabschluss 15.01.2026
 
 ## Was habe ich heute gemacht?
 
