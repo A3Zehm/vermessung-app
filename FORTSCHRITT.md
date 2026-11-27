@@ -19,10 +19,17 @@ Handy.
       dunkle Oberfläche, Reiterleiste (Heute, Verlauf, Mehr) mit Sprungmarken
       (`#heute` …), Datum in der Kopfzeile, Inhaltsschutz (CSP)
 
+- [x] Startdatei `app-starten.cmd` (Doppelklick startet Server + Browser)
+- [x] Schritt 2 – Einstellungen + „Verbindung testen“: `js/einstellungen.js`
+      (Zugang im localStorage, Prüfung der Eingaben, nur Fine-grained Tokens,
+      Token löschen), `js/github.js` (alle API-Anfragen, Fehler auf Deutsch,
+      Warnung bei öffentlichem Repo), `js/anzeige.js` (Meldungen sicher anzeigen).
+      Ohne Zugang öffnet die App direkt die Einstellungen.
+      Getestet: Fehlermeldungen und 401 mit erfundenem Token. Test mit echtem
+      Token macht der Nutzer selbst.
+
 ## Als Nächstes
 
-- [ ] Schritt 2 – Einstellungen + „Verbindung testen“
-      (vorher: privates Repo `vermessung-daten` mit README anlegen, Token erstellen)
 - [ ] Schritt 3 – Tagesabschluss speichern (anlegen oder aktualisieren)
 - [ ] Schritt 4 – Verlauf: letzte 7 Einträge
 - [ ] Schritt 5 – Installierbar (Manifest, Service Worker, App-Symbol)

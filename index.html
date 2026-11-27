@@ -45,8 +45,52 @@
     <!-- Seite 3: Mehr (Einstellungen) -->
     <section id="seite-mehr" class="seite" aria-labelledby="titel-mehr" hidden>
       <h2 id="titel-mehr">Einstellungen</h2>
+
+      <form id="einstellungen-formular" class="karte formular" novalidate>
+        <p class="hinweis">
+          Deine Einträge liegen in deinem privaten GitHub-Repository.
+          Diese Angaben bleiben nur in diesem Browser auf diesem Gerät.
+        </p>
+
+        <label for="feld-benutzer">GitHub-Benutzername</label>
+        <input id="feld-benutzer" name="benutzer" type="text"
+               autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="Dein GitHub-Name">
+
+        <label for="feld-repo">Name des Daten-Repositorys</label>
+        <input id="feld-repo" name="repo" type="text"
+               autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="z. B. vermessung-daten">
+
+        <label for="feld-token">Token (Fine-grained)</label>
+        <input id="feld-token" name="token" type="password"
+               autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="github_pat_…">
+        <p id="token-status" class="hinweis klein"></p>
+
+        <div class="knopfreihe">
+          <button type="submit" class="knopf">Speichern</button>
+          <button type="button" id="knopf-testen" class="knopf knopf-zweit">Verbindung testen</button>
+        </div>
+
+        <p id="einstellungen-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <details class="karte aufklapper">
+        <summary>So erstellst du den Token</summary>
+        <ol>
+          <li>Auf github.com: Profilbild → <b>Settings</b> → ganz unten <b>Developer settings</b>.</li>
+          <li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Name vergeben, <b>Expiration</b> z. B. 90 Tage.</li>
+          <li><b>Repository access</b>: <i>Only select repositories</i> → nur dein Daten-Repository.</li>
+          <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <i>Read and write</i>.</li>
+          <li><b>Generate token</b>, Token kopieren und hier einfügen. Nirgendwo sonst speichern oder verschicken.</li>
+        </ol>
+      </details>
+
       <div class="karte">
-        <p>Hier trägst du in Schritt 2 deinen GitHub-Zugang ein.</p>
+        <p class="hinweis">Handy verloren oder Token in falsche Hände geraten? Token hier löschen und auf GitHub widerrufen (Fine-grained tokens → Token → Delete).</p>
+        <button type="button" id="knopf-token-loeschen" class="knopf knopf-gefahr">Token von diesem Gerät löschen</button>
       </div>
     </section>
   </main>

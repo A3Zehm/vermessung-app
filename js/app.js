@@ -7,6 +7,8 @@
 // Seite und verstecken die anderen. Vorteil: Der Zurück-Knopf des Handys
 // funktioniert ganz normal.
 
+import { initEinstellungen, istEingerichtet } from './einstellungen.js';
+
 // Die drei Seiten der App (Namen wie in index.html: "seite-heute" usw.)
 const SEITEN = ['heute', 'verlauf', 'mehr'];
 const STANDARD_SEITE = 'heute';
@@ -55,4 +57,10 @@ function zeigeHeutigesDatum() {
 // --- Start ---
 window.addEventListener('hashchange', zeigeAktuelleSeite);
 zeigeHeutigesDatum();
+initEinstellungen();
+
+// Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.
+if (!istEingerichtet() && location.hash === '') {
+  location.hash = 'mehr'; // löst "hashchange" aus → zeigeAktuelleSeite
+}
 zeigeAktuelleSeite();

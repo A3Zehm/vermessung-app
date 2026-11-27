@@ -98,6 +98,125 @@ h3 {
   margin: 0;
 }
 
+.hinweis {
+  color: var(--text-leise);
+}
+
+.klein {
+  font-size: 0.9rem;
+}
+
+/* ---------- Formulare ---------- */
+.formular label {
+  display: block;
+  margin: 16px 0 6px;
+  font-weight: 600;
+}
+
+.formular label:first-of-type {
+  margin-top: 12px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--flaeche-hell);
+  border-radius: 10px;
+  background: var(--hintergrund);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem; /* mind. 16 px, sonst zoomt das iPhone beim Tippen hinein */
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7785;
+}
+
+.formular .hinweis.klein {
+  margin-top: 6px;
+}
+
+/* ---------- Knöpfe ---------- */
+.knopfreihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.knopf {
+  flex: 1 1 140px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--akzent);
+  border-radius: 10px;
+  background: var(--akzent);
+  color: var(--akzent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.knopf-zweit {
+  background: transparent;
+  color: var(--akzent);
+}
+
+.knopf-gefahr {
+  width: 100%;
+  margin-top: 12px;
+  border-color: var(--schlecht);
+  background: transparent;
+  color: var(--schlecht);
+}
+
+.knopf:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* ---------- Meldungen (Erfolg, Fehler, Warnung) ---------- */
+.meldung {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-left: 5px solid var(--text-leise);
+  background: var(--flaeche-hell);
+}
+
+.meldung-gut {
+  border-left-color: var(--gut);
+}
+
+.meldung-schlecht {
+  border-left-color: var(--schlecht);
+}
+
+.meldung-warnung {
+  border-left-color: var(--akzent);
+  font-weight: 600;
+}
+
+/* ---------- Aufklapp-Hilfe ---------- */
+.aufklapper summary {
+  min-height: 32px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aufklapper ol {
+  margin: 12px 0 0;
+  padding-left: 22px;
+}
+
+.aufklapper li {
+  margin-bottom: 6px;
+}
+
 /* ---------- Reiterleiste unten ---------- */
 .reiterleiste {
   position: fixed;
