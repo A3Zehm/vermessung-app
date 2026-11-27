@@ -49,11 +49,25 @@ Handy.
       Getestet in Edge: Service Worker aktiv, 14 Dateien gespeichert, keine
       GitHub-Antworten im Speicher, App öffnet sich auch bei abgeschaltetem Server.
 
+- [x] Schritt 6 – Sicherheitsprüfung (gesamte Git-Geschichte sauber), `README.md`,
+      `.nojekyll`, hochgeladen nach `A3Zehm/vermessung-app`, GitHub Pages aktiv:
+      **https://a3zehm.github.io/vermessung-app/** (läuft, am PC getestet).
+
+**Prototyp fertig (27.11.2026).**
+
 ## Als Nächstes
 
-- [ ] Schritt 6 – Hochladen, GitHub Pages aktivieren, Test am Handy
+- [ ] App am Handy installieren und testen (eigener Handy-Token empfohlen)
+- [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
+- [ ] Nächste Bau-Sitzung laut Konzept: Serie (Streak) im Tagesabschluss,
+      danach Eingang/Schnellerfassung
 
 ## Offene Fragen
+
+- `KONZEPT.md` hat keine Sicherung (absichtlich nicht in Git). Vorschlag: Kopie
+  im PRIVATEN Daten-Repo ablegen (`konzept/KONZEPT.md`).
+- Klärung im Betrieb: Was darf privat gespeichert werden (Auftragsnummern,
+  Straßen, Fotos)?
 
 - Projektordner später von `vermessung-daten` in `vermessung-app` umbenennen
   (bei geschlossenem Claude), damit er nicht mit dem Daten-Repo verwechselt wird.
@@ -74,6 +88,13 @@ Handy.
   Hausnummern, keine Namen von Eigentümern/Nachbarn/Kunden.
 
 ## Hinweise zum Testen
+
+- **Zwei Versionen:** `http://localhost:8000` = Test-Version (zeigt jeden
+  Zwischenstand), `https://a3zehm.github.io/vermessung-app/` = Alltags-Version
+  (nur Hochgeladenes). Jede hat ihren eigenen Token-Speicher.
+- **Neue Version veröffentlichen:** committen → `git push` (nur nach OK) →
+  GitHub Pages baut in ca. 1–2 Minuten neu (Reiter „Actions“). Dank Service
+  Worker erscheint die neue Version beim nächsten Öffnen der App.
 
 - Nach Code-Änderungen im Browser **Strg + F5** drücken, sonst zeigt er evtl.
   noch alte Dateien aus seinem Zwischenspeicher. (Beim Service Worker in
