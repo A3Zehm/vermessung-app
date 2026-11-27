@@ -1,0 +1,38 @@
+# .gitignore – Diese Dateien und Ordner kommen NIE ins öffentliche Repository.
+# Jede Zeile ist ein Muster. Git ignoriert alles, was darauf passt.
+
+# --- Private Unterlagen ---
+# Das Konzept enthält private Angaben zum Betrieb.
+KONZEPT.md
+
+# --- Daten gehören ins PRIVATE Daten-Repository, nie hierher ---
+# Vorsorglich, falls einmal Daten in diesen Ordner kopiert werden.
+tagebuch/
+daten/
+export/
+backup/
+*.backup.md
+
+# --- Geheimnisse (Tokens, Schlüssel) ---
+.env
+.env.*
+*.token
+*.key
+*.pem
+geheim*
+secret*
+
+# --- Hilfsordner von Claude und Plugins (lokale Einstellungen, Protokolle) ---
+.claude/
+.remember/
+
+# --- Systemdateien von Windows / macOS ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Editor-Einstellungen ---
+.vscode/
+.idea/
+*.swp
+*~
