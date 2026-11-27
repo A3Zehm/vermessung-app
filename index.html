@@ -29,9 +29,42 @@
     <!-- Seite 1: Heute (Tagesabschluss) -->
     <section id="seite-heute" class="seite" aria-labelledby="titel-heute">
       <h2 id="titel-heute">Tagesabschluss</h2>
-      <div class="karte">
-        <p>Hier kommt in Schritt 3 das Formular für deinen Tagesabschluss hin.</p>
-      </div>
+
+      <form id="tagesabschluss-formular" class="formular" novalidate>
+        <!-- fieldset: lässt sich als Ganzes sperren, während die App mit GitHub spricht -->
+        <fieldset id="tagesabschluss-bereich" class="ohne-rahmen">
+          <div class="karte">
+            <label for="feld-datum">Datum</label>
+            <input id="feld-datum" name="datum" type="date">
+            <p id="eintrag-status" class="hinweis klein" aria-live="polite"></p>
+
+            <fieldset class="ohne-rahmen">
+              <legend>Tagestyp</legend>
+              <div class="umschalter">
+                <input type="radio" id="typ-aussen" name="tagestyp" value="Außendienst">
+                <label for="typ-aussen">Außendienst</label>
+                <input type="radio" id="typ-innen" name="tagestyp" value="Innendienst">
+                <label for="typ-innen">Innendienst</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="karte">
+            <label for="feld-gemacht">Was habe ich heute gemacht?</label>
+            <textarea id="feld-gemacht" name="gemacht" rows="3" placeholder="1–2 Sätze"></textarea>
+
+            <label for="feld-gelernt">Was habe ich gelernt oder was ist mir aufgefallen?</label>
+            <textarea id="feld-gelernt" name="gelernt" rows="3" placeholder="Ein Satz reicht"></textarea>
+
+            <label for="feld-morgen">Was ist morgen wichtig?</label>
+            <textarea id="feld-morgen" name="morgen" rows="3" placeholder="Ein Satz reicht"></textarea>
+          </div>
+
+          <button type="submit" class="knopf knopf-breit">Tagesabschluss speichern</button>
+        </fieldset>
+
+        <p id="heute-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+      </form>
     </section>
 
     <!-- Seite 2: Verlauf (letzte Einträge) -->

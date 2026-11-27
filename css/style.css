@@ -140,6 +140,80 @@ textarea::placeholder {
   margin-top: 6px;
 }
 
+textarea {
+  min-height: 96px;
+  resize: vertical;
+  overflow: hidden; /* wächst per JavaScript mit, daher kein Scrollbalken */
+}
+
+/* Feldgruppen ohne sichtbaren Rahmen */
+.ohne-rahmen {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ohne-rahmen:disabled {
+  opacity: 0.6;
+}
+
+.formular legend {
+  padding: 0;
+  margin: 16px 0 6px;
+  font-weight: 600;
+}
+
+/* Tagestyp: zwei große Knöpfe nebeneinander.
+   Technisch sind es Auswahlknöpfe (radio), die wir unsichtbar machen –
+   sichtbar ist nur ihre Beschriftung, die wie ein Knopf aussieht. */
+.umschalter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.umschalter input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+}
+
+.formular .umschalter label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin: 0;
+  border: 1px solid var(--flaeche-hell);
+  border-radius: 10px;
+  background: var(--hintergrund);
+  color: var(--text-leise);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.formular .umschalter input:checked + label {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: var(--akzent-text);
+  font-weight: 700;
+}
+
+.umschalter input:focus-visible + label {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.knopf-breit {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+
 /* ---------- Knöpfe ---------- */
 .knopfreihe {
   display: flex;
@@ -186,6 +260,8 @@ textarea::placeholder {
   border-radius: 10px;
   border-left: 5px solid var(--text-leise);
   background: var(--flaeche-hell);
+  /* beim Hineinrollen Abstand zur Reiterleiste lassen */
+  scroll-margin-bottom: calc(var(--reiter-hoehe) + 16px + env(safe-area-inset-bottom));
 }
 
 .meldung-gut {

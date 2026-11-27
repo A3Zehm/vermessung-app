@@ -86,6 +86,62 @@ function fehlertext(antwort) {
   }
 }
 
+// ---------- Dateien lesen und schreiben ----------
+
+// GitHub verschickt Dateiinhalte als "Base64" (eine Art Buchstaben-Verpackung).
+// Diese zwei Helfer packen Text ein und aus – mit korrekten Umlauten (UTF-8).
+function textZuBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binaer = '';
+  for (const byte of bytes) {
+    binaer += String.fromCharCode(byte);
+  }
+  return btoa(binaer);
+}
+
+function base64ZuText(base64) {
+  const binaer = atob(base64.replace(/\s/g, '')); // GitHub fügt Zeilenumbrüche ein
+  const bytes = Uint8Array.from(binaer, (zeichen) => zeichen.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+// Adresse einer Datei im Repository, z. B. /repos/name/repo/contents/tagebuch/2026/…
+function dateiAdresse(zugang, pfad) {
+  return repoPfad(zugang) + '/contents/' + pfad.split('/').map(encodeURIComponent).join('/');
+}
+
+// Liest eine Datei. Ergebnis: { text, sha } – oder null, wenn es sie nicht gibt.
+// "sha" ist die Kennung der aktuellen Version. GitHub braucht sie zum Aktualisieren.
+export async function ladeDatei(zugang, pfad) {
+  let antwort;
+  try {
+    antwort = await githubAnfrage(dateiAdresse(zugang, pfad), zugang);
+  } catch (fehler) {
+    if (fehler.status === 404) {
+      return null; // Datei gibt es (noch) nicht
+    }
+    throw fehler;
+  }
+  if (Array.isArray(antwort) || antwort.type !== 'file') {
+    throw new GitHubFehler('Unter „' + pfad + '“ liegt keine Datei, sondern ein Ordner.', 0);
+  }
+  return { text: base64ZuText(antwort.content), sha: antwort.sha };
+}
+
+// Legt eine Datei an (sha = null) oder aktualisiert sie (sha = Kennung der alten Version).
+// Jedes Speichern wird im Daten-Repository als Commit mit "nachricht" abgelegt.
+// Gibt die Kennung der neuen Version zurück.
+export async function speichereDatei(zugang, pfad, text, nachricht, sha) {
+  const daten = { message: nachricht, content: textZuBase64(text) };
+  if (sha) {
+    daten.sha = sha;
+  }
+  const antwort = await githubAnfrage(dateiAdresse(zugang, pfad), zugang, { methode: 'PUT', daten });
+  return antwort.content.sha;
+}
+
+// ---------- Verbindungstest ----------
+
 // Prüft, ob Benutzer, Repository und Token zusammenpassen.
 // Gibt bei Erfolg ein kleines Ergebnis zurück, sonst wirft es einen GitHubFehler.
 export async function testeVerbindung(zugang) {

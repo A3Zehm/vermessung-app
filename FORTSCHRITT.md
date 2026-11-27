@@ -26,11 +26,17 @@ Handy.
       Warnung bei öffentlichem Repo), `js/anzeige.js` (Meldungen sicher anzeigen).
       Ohne Zugang öffnet die App direkt die Einstellungen.
       Getestet: Fehlermeldungen und 401 mit erfundenem Token. Test mit echtem
-      Token macht der Nutzer selbst.
+      Token macht der Nutzer selbst. → Verbindungstest mit echtem Token: ok (privat).
+- [x] Schritt 3 – Tagesabschluss speichern: `js/tagebuch.js` (Markdown erzeugen/
+      lesen, Pfad aus Datum, Datumsprüfung), `js/heute.js` (Formular, lädt
+      vorhandenen Eintrag des gewählten Tages, Speichern = anlegen oder
+      aktualisieren, Schutz vor Überschreiben, Text bleibt bei Fehlern),
+      `js/github.js` um `ladeDatei`/`speichereDatei` (UTF-8/Base64) ergänzt.
+      Getestet: Markdown-Rundreise mit Umlauten, Pflichtfelder, Fehlerfälle.
+      Echtes Speichern testet der Nutzer.
 
 ## Als Nächstes
 
-- [ ] Schritt 3 – Tagesabschluss speichern (anlegen oder aktualisieren)
 - [ ] Schritt 4 – Verlauf: letzte 7 Einträge
 - [ ] Schritt 5 – Installierbar (Manifest, Service Worker, App-Symbol)
 - [ ] Schritt 6 – Hochladen, GitHub Pages aktivieren, Test am Handy
@@ -51,6 +57,10 @@ Handy.
 - Auftragsart beim Tagesabschluss antippen
 
 ## Hinweise zum Testen
+
+- Nach Code-Änderungen im Browser **Strg + F5** drücken, sonst zeigt er evtl.
+  noch alte Dateien aus seinem Zwischenspeicher. (Beim Service Worker in
+  Schritt 5 beachten: Dateien immer frisch vom Server holen.)
 
 - Lokal: Doppelklick auf `app-starten.cmd` (öffnet Server-Fenster und Browser).
   Zum Beenden das Server-Fenster schließen. Ein Doppelklick auf `index.html`

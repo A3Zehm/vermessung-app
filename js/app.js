@@ -8,6 +8,7 @@
 // funktioniert ganz normal.
 
 import { initEinstellungen, istEingerichtet } from './einstellungen.js';
+import { initHeute } from './heute.js';
 
 // Die drei Seiten der App (Namen wie in index.html: "seite-heute" usw.)
 const SEITEN = ['heute', 'verlauf', 'mehr'];
@@ -58,6 +59,7 @@ function zeigeHeutigesDatum() {
 window.addEventListener('hashchange', zeigeAktuelleSeite);
 zeigeHeutigesDatum();
 initEinstellungen();
+initHeute();
 
 // Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.
 if (!istEingerichtet() && location.hash === '') {
