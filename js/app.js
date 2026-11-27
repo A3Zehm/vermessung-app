@@ -9,6 +9,7 @@
 
 import { initEinstellungen, istEingerichtet } from './einstellungen.js';
 import { initHeute } from './heute.js';
+import { initVerlauf } from './verlauf.js';
 
 // Die drei Seiten der App (Namen wie in index.html: "seite-heute" usw.)
 const SEITEN = ['heute', 'verlauf', 'mehr'];
@@ -60,6 +61,7 @@ window.addEventListener('hashchange', zeigeAktuelleSeite);
 zeigeHeutigesDatum();
 initEinstellungen();
 initHeute();
+initVerlauf();
 
 // Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.
 if (!istEingerichtet() && location.hash === '') {

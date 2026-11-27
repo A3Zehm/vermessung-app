@@ -214,6 +214,17 @@ async function speichern(ereignis) {
   }
 }
 
+// ---------- Einen bestimmten Tag öffnen (z. B. „Bearbeiten“ im Verlauf) ----------
+
+export function oeffneTag(datum) {
+  el.datum.value = datum;
+  if (location.hash === '#heute' || location.hash === '') {
+    ladeEintrag(datum);
+  } else {
+    location.hash = 'heute'; // Der Seitenwechsel lädt den Tag automatisch (siehe unten)
+  }
+}
+
 // ---------- Start ----------
 
 export function initHeute() {

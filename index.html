@@ -69,10 +69,13 @@
 
     <!-- Seite 2: Verlauf (letzte Einträge) -->
     <section id="seite-verlauf" class="seite" aria-labelledby="titel-verlauf" hidden>
-      <h2 id="titel-verlauf">Verlauf</h2>
-      <div class="karte">
-        <p>Hier erscheinen in Schritt 4 deine letzten 7 Einträge.</p>
+      <div class="titelzeile">
+        <h2 id="titel-verlauf">Verlauf</h2>
+        <button type="button" id="knopf-verlauf-laden" class="knopf knopf-zweit knopf-klein">Aktualisieren</button>
       </div>
+      <p id="verlauf-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+      <!-- Hier setzt verlauf.js die Karten der letzten 7 Tage ein -->
+      <div id="verlauf-liste" class="verlauf-liste"></div>
     </section>
 
     <!-- Seite 3: Mehr (Einstellungen) -->

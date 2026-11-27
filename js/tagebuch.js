@@ -50,6 +50,28 @@ export function datumDeutsch(text) {
   return tag + '.' + monat + '.' + jahr;
 }
 
+// "2026-11-27" → "Freitag, 27.11.2026"
+export function datumMitWochentag(text) {
+  const [jahr, monat, tag] = text.split('-').map(Number);
+  const wochentag = new Date(jahr, monat - 1, tag).toLocaleDateString('de-DE', { weekday: 'long' });
+  return wochentag + ', ' + datumDeutsch(text);
+}
+
+// Erkennt Tagebuch-Dateien: "tagebuch/2026/11/2026-11-27.md" → "2026-11-27".
+// Andere Dateien (z. B. README.md) ergeben null.
+export function datumAusPfad(pfad) {
+  const teile = /^tagebuch\/(\d{4})\/(\d{2})\/((\d{4})-(\d{2})-\d{2})\.md$/.exec(pfad);
+  if (!teile) {
+    return null;
+  }
+  const [, ordnerJahr, ordnerMonat, datum, jahr, monat] = teile;
+  // Ordner und Dateiname müssen zusammenpassen, und das Datum muss echt sein
+  if (ordnerJahr !== jahr || ordnerMonat !== monat || !istGueltigesDatum(datum)) {
+    return null;
+  }
+  return datum;
+}
+
 // "2026-11-27" → "tagebuch/2026/11/2026-11-27.md"
 export function pfadFuerDatum(datum) {
   if (!istGueltigesDatum(datum)) {

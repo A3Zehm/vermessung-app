@@ -140,6 +140,26 @@ export async function speichereDatei(zugang, pfad, text, nachricht, sha) {
   return antwort.content.sha;
 }
 
+// Liefert die Pfade ALLER Dateien im Repository mit einer einzigen Anfrage,
+// z. B. ["README.md", "tagebuch/2026/11/2026-11-27.md", …].
+export async function ladeDateiliste(zugang) {
+  // 1. Wie heißt der Hauptzweig (meistens "main")?
+  const repo = await githubAnfrage(repoPfad(zugang), zugang);
+  const zweig = encodeURIComponent(repo.default_branch);
+
+  // 2. Den kompletten Dateibaum dieses Zweigs holen
+  let baum;
+  try {
+    baum = await githubAnfrage(repoPfad(zugang) + '/git/trees/' + zweig + '?recursive=1', zugang);
+  } catch (fehler) {
+    if (fehler.status === 404 || fehler.status === 409) {
+      return []; // Ganz leeres Repository – noch keine Dateien
+    }
+    throw fehler;
+  }
+  return baum.tree.filter((teil) => teil.type === 'blob').map((teil) => teil.path);
+}
+
 // ---------- Verbindungstest ----------
 
 // Prüft, ob Benutzer, Repository und Token zusammenpassen.

@@ -293,6 +293,74 @@ textarea {
   margin-bottom: 6px;
 }
 
+/* ---------- Verlauf ---------- */
+.titelzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.knopf-klein {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+}
+
+.verlauf-liste {
+  margin-top: 12px;
+}
+
+.eintrag-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eintrag-datum {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.abzeichen {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.abzeichen-aussen {
+  background: var(--akzent);
+  color: var(--akzent-text);
+}
+
+.abzeichen-innen {
+  background: #3b82c4;
+  color: #fff;
+}
+
+.eintrag-frage {
+  margin: 14px 0 2px;
+  color: var(--text-leise);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.eintrag-text {
+  margin: 0;
+  white-space: pre-wrap; /* Zeilenumbrüche aus der Datei beibehalten */
+  overflow-wrap: anywhere;
+}
+
+.eintrag .knopf-klein {
+  margin-top: 14px;
+}
+
 /* ---------- Reiterleiste unten ---------- */
 .reiterleiste {
   position: fixed;

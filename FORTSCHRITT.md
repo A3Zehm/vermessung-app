@@ -33,11 +33,18 @@ Handy.
       aktualisieren, Schutz vor Überschreiben, Text bleibt bei Fehlern),
       `js/github.js` um `ladeDatei`/`speichereDatei` (UTF-8/Base64) ergänzt.
       Getestet: Markdown-Rundreise mit Umlauten, Pflichtfelder, Fehlerfälle.
-      Echtes Speichern testet der Nutzer.
+      Echtes Speichern testet der Nutzer. → Mit echtem Token getestet: anlegen
+      und aktualisieren klappt, eine Datei pro Tag.
+- [x] Schritt 4 – Verlauf: `js/verlauf.js` holt die Dateiliste mit einer Anfrage
+      (Git-Trees-API, `ladeDateiliste` in `github.js`), filtert Tagebuch-Dateien
+      (`datumAusPfad` in `tagebuch.js`), zeigt die neuesten 7 als Karten
+      (Datum mit Wochentag, Tagestyp, drei Antworten als reiner Text).
+      „Bearbeiten“ öffnet den Tag im Formular. Lädt bei jedem Öffnen neu.
+      Getestet mit nachgespielten GitHub-Antworten (Reihenfolge, Filter,
+      eingeschleuster HTML-Code wird nur als Text gezeigt).
 
 ## Als Nächstes
 
-- [ ] Schritt 4 – Verlauf: letzte 7 Einträge
 - [ ] Schritt 5 – Installierbar (Manifest, Service Worker, App-Symbol)
 - [ ] Schritt 6 – Hochladen, GitHub Pages aktivieren, Test am Handy
 
@@ -55,6 +62,11 @@ Handy.
 - Optionale Felder: Was lief nicht gut, Fun Fact, Stimmung 1–5
 - Eingang / Schnellerfassung mit Foto
 - Auftragsart beim Tagesabschluss antippen
+- Karte (Phase 3): Orte als Pins auf Straßenebene (Straßenmitte oder auf ca.
+  100 m gerundete Koordinate), farbig nach Auftragsart – nie hausgenau.
+  Später evtl. besuchte Straßen farbig einfärben (Straßenverläufe aus OSM).
+- Datenschutz-Linie bis zur Klärung im Betrieb: Straße + Stadtteil ok, keine
+  Hausnummern, keine Namen von Eigentümern/Nachbarn/Kunden.
 
 ## Hinweise zum Testen
 
