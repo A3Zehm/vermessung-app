@@ -1,0 +1,136 @@
+/* style.css – Aussehen der App.
+   Handy zuerst: Alles ist für einen schmalen Bildschirm gebaut.
+   Dark Mode: dunkler Hintergrund, helle Schrift. */
+
+/* ---------- Farben und Größen an einer Stelle ---------- */
+:root {
+  --hintergrund: #11161c;   /* Seitenhintergrund */
+  --flaeche: #1b232c;       /* Karten, Eingabefelder */
+  --flaeche-hell: #26303b;  /* Rahmen, Trennlinien */
+  --text: #e8edf2;          /* normale Schrift */
+  --text-leise: #9aa7b4;    /* Nebeninfos */
+  --akzent: #f5a524;        /* Signalfarbe (wie Vermessungs-Orange) */
+  --akzent-text: #1a1206;   /* Schrift auf Akzentfarbe */
+  --gut: #4cc38a;           /* Erfolgsmeldungen */
+  --schlecht: #ff6b6b;      /* Fehlermeldungen */
+
+  --rund: 12px;             /* Eckenradius */
+  --reiter-hoehe: 64px;     /* Höhe der Reiterleiste */
+
+  color-scheme: dark;
+}
+
+/* ---------- Grundlagen ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+/* Sichtbarer Rahmen, wenn man mit der Tastatur navigiert */
+:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+/* Elemente mit "hidden" sicher ausblenden */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Kopfzeile ---------- */
+.kopf {
+  padding: calc(16px + env(safe-area-inset-top)) 20px 8px;
+}
+
+.kopf-titel {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.kopf-datum {
+  margin: 2px 0 0;
+  color: var(--text-leise);
+  font-size: 0.95rem;
+}
+
+/* ---------- Inhalt ---------- */
+.inhalt {
+  max-width: 640px;
+  margin: 0 auto;
+  /* Platz unten lassen, damit nichts unter der Reiterleiste verschwindet */
+  padding: 8px 16px calc(var(--reiter-hoehe) + 24px + env(safe-area-inset-bottom));
+}
+
+.seite h2 {
+  margin: 8px 4px 12px;
+  font-size: 1.2rem;
+}
+
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--flaeche-hell);
+  border-radius: var(--rund);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.karte p {
+  margin: 0;
+}
+
+/* ---------- Reiterleiste unten ---------- */
+.reiterleiste {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--flaeche);
+  border-top: 1px solid var(--flaeche-hell);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.reiter {
+  flex: 1;
+  min-height: var(--reiter-hoehe);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-leise);
+  text-decoration: none;
+  font-size: 0.8rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reiter-symbol {
+  width: 26px;
+  height: 26px;
+}
+
+/* Der gerade aktive Reiter leuchtet in der Akzentfarbe */
+.reiter[aria-current="page"] {
+  color: var(--akzent);
+  font-weight: 600;
+}

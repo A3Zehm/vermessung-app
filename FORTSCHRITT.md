@@ -15,11 +15,14 @@ Handy.
 - [x] Schritt 0 – Grundlagen: Git-Repository, `.gitignore`, `CLAUDE.md`,
       `FORTSCHRITT.md`, lokaler Schutz vor versehentlichem Commit von
       `KONZEPT.md` und Tokens (pre-commit-Haken)
+- [x] Schritt 1 – App-Gerüst: `index.html`, `css/style.css`, `js/app.js`;
+      dunkle Oberfläche, Reiterleiste (Heute, Verlauf, Mehr) mit Sprungmarken
+      (`#heute` …), Datum in der Kopfzeile, Inhaltsschutz (CSP)
 
 ## Als Nächstes
 
-- [ ] Schritt 1 – App-Gerüst: dunkle Oberfläche, Reiterleiste (Heute, Verlauf, Mehr)
 - [ ] Schritt 2 – Einstellungen + „Verbindung testen“
+      (vorher: privates Repo `vermessung-daten` mit README anlegen, Token erstellen)
 - [ ] Schritt 3 – Tagesabschluss speichern (anlegen oder aktualisieren)
 - [ ] Schritt 4 – Verlauf: letzte 7 Einträge
 - [ ] Schritt 5 – Installierbar (Manifest, Service Worker, App-Symbol)

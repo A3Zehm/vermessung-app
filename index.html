@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Handy-Ansicht: Breite = Bildschirmbreite, auch hinter Notch/Home-Balken nutzen -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- Inhaltsschutz (Content-Security-Policy):
+       Der Browser führt nur Skripte und Styles aus, die von dieser Seite selbst kommen,
+       und baut Verbindungen nur zu dieser Seite und zur GitHub-API auf.
+       Das schützt den Token, falls doch einmal fremder Code eingeschleust würde. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- Keine Adresse an andere Seiten weitergeben -->
+  <meta name="referrer" content="no-referrer">
+
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#11161c">
+  <title>Digitaler Kollege</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="kopf">
+    <h1 class="kopf-titel">Digitaler Kollege</h1>
+    <p class="kopf-datum" id="heute-datum"></p>
+  </header>
+
+  <main class="inhalt">
+    <!-- Seite 1: Heute (Tagesabschluss) -->
+    <section id="seite-heute" class="seite" aria-labelledby="titel-heute">
+      <h2 id="titel-heute">Tagesabschluss</h2>
+      <div class="karte">
+        <p>Hier kommt in Schritt 3 das Formular für deinen Tagesabschluss hin.</p>
+      </div>
+    </section>
+
+    <!-- Seite 2: Verlauf (letzte Einträge) -->
+    <section id="seite-verlauf" class="seite" aria-labelledby="titel-verlauf" hidden>
+      <h2 id="titel-verlauf">Verlauf</h2>
+      <div class="karte">
+        <p>Hier erscheinen in Schritt 4 deine letzten 7 Einträge.</p>
+      </div>
+    </section>
+
+    <!-- Seite 3: Mehr (Einstellungen) -->
+    <section id="seite-mehr" class="seite" aria-labelledby="titel-mehr" hidden>
+      <h2 id="titel-mehr">Einstellungen</h2>
+      <div class="karte">
+        <p>Hier trägst du in Schritt 2 deinen GitHub-Zugang ein.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reiterleiste unten (mit dem Daumen erreichbar) -->
+  <nav class="reiterleiste" aria-label="Hauptnavigation">
+    <a class="reiter" href="#heute" data-reiter="heute">
+      <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 3 19h18L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="12" cy="14" r="2" fill="currentColor"/>
+      </svg>
+      <span>Heute</span>
+    </a>
+    <a class="reiter" href="#verlauf" data-reiter="verlauf">
+      <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 6h14M5 12h14M5 18h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Verlauf</span>
+    </a>
+    <a class="reiter" href="#mehr" data-reiter="mehr">
+      <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="5" cy="12" r="2" fill="currentColor"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        <circle cx="19" cy="12" r="2" fill="currentColor"/>
+      </svg>
+      <span>Mehr</span>
+    </a>
+  </nav>
+
+  <!-- Das Programm. "module" erlaubt, den Code auf mehrere Dateien aufzuteilen. -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
