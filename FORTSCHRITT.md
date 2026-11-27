@@ -45,6 +45,9 @@ Handy.
 
 ## Hinweise zum Testen
 
-- Lokal: `python -m http.server 8000 --bind 127.0.0.1` im Projektordner, dann
+- Lokal: Doppelklick auf `app-starten.cmd` (öffnet Server-Fenster und Browser).
+  Zum Beenden das Server-Fenster schließen. Ein Doppelklick auf `index.html`
+  funktioniert NICHT (Browser blockiert dann die Skripte).
+- Von Hand: `python -m http.server 8000 --bind 127.0.0.1` im Projektordner, dann
   `http://localhost:8000` öffnen.
 - Den Token nur im eigenen Browser eingeben, nie in einen Chat.

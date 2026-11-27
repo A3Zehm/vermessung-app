@@ -113,7 +113,11 @@ tagestyp: Außendienst
 
 ## Lokal testen
 
-Im Projektordner einen kleinen Server starten (nur für diesen PC erreichbar):
+Am einfachsten: Doppelklick auf `app-starten.cmd`. Das startet den Server in
+einem eigenen Fenster und öffnet den Browser. Zum Beenden das Server-Fenster
+schließen.
+
+Von Hand: im Projektordner einen kleinen Server starten (nur für diesen PC erreichbar):
 
 ```
 python -m http.server 8000 --bind 127.0.0.1
