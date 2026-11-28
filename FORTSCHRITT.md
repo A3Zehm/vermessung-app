@@ -1,6 +1,6 @@
 # FORTSCHRITT.md
 
-Stand: 27.11.2026
+Stand: 28.11.2026
 
 > Diese Datei liegt im öffentlichen Repository – hier stehen keine privaten Angaben.
 
@@ -57,7 +57,8 @@ Handy.
 
 ## Als Nächstes
 
-- [ ] App am Handy installieren und testen (eigener Handy-Token empfohlen)
+- [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm
+      hinzugefügt (28.11.2026)
 - [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
 - [ ] Nächste Bau-Sitzung laut Konzept: Serie (Streak) im Tagesabschluss,
       danach Eingang/Schnellerfassung
