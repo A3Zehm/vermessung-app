@@ -10,13 +10,15 @@
 import { initEinstellungen, istEingerichtet } from './einstellungen.js';
 import { initHeute } from './heute.js';
 import { initVerlauf } from './verlauf.js';
+import { initNotizen } from './notizen.js';
 import { initWissen } from './wissen.js';
 
 // Die Seiten der App (Namen wie in index.html: "seite-heute" usw.)
-const SEITEN = ['heute', 'verlauf', 'wissen', 'mehr'];
+// „heute“ ist der Reiter „Tagebuch“ (die Adresse #heute bleibt, damit alte Links gehen).
+const SEITEN = ['heute', 'verlauf', 'notizen', 'wissen', 'mehr'];
 const STANDARD_SEITE = 'heute';
 
-// Zeigt die Seite, die gerade in der Adresse steht (#heute, #verlauf, #wissen, #mehr).
+// Zeigt die Seite, die gerade in der Adresse steht (#heute, #verlauf, #notizen, #wissen, #mehr).
 // Unterseiten wie "#wissen/aussendienst/gh" gehören zur Seite „wissen“.
 function zeigeAktuelleSeite() {
   // location.hash ist z. B. "#verlauf" – das "#" schneiden wir ab,
@@ -76,6 +78,7 @@ zeigeHeutigesDatum();
 initEinstellungen();
 initHeute();
 initVerlauf();
+initNotizen();
 initWissen();
 
 // Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.

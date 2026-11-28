@@ -11,7 +11,7 @@ dem Fachwissen gesammelt und jeder Arbeitstag kurz dokumentiert wird
 (Tagesabschluss mit drei Pflichtfeldern). Das Gesamtkonzept steht in `KONZEPT.md`
 (nur lokal, wird nie committet).
 
-**Kernidee „So wächst das Wissen“:** Tagsüber eine Schnellnotiz auf der Startseite →
+**Kernidee „So wächst das Wissen“:** Tagsüber eine Notiz im Reiter „Notizen“ →
 abends einer Almanach-Seite zuordnen → dort steht sie **oben** bei den neuen Notizen →
 der Nutzer arbeitet sie **selbst** an der richtigen Stelle der Seite ein → die Notiz
 verschwindet oben. Claude sortiert oder schreibt keine Inhalte automatisch um.
@@ -112,7 +112,8 @@ Deshalb:
   wenn es das Verständnis erleichtert.
 - **Handy zuerst:** große Tipp-Flächen (mind. 48 px), Schriftgröße in Eingabefeldern
   mind. 16 px, eine Spalte.
-- **Dark Mode** als Standard.
+- **Dark Mode** als Standard, Farbwelt **Petrol/Türkis** (Farben stehen oben in
+  `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf · Notizen · Wissen · Mehr.
 - Alle Pfade **relativ** (`./…`), weil die App unter `/vermessung-app/` läuft.
 - Datum immer in **lokaler Zeit** bilden, nicht mit `toISOString()` (UTC).
 - **Service Worker (`sw.js`):** Neue App-Dateien in `APP_DATEIEN` eintragen und
@@ -156,6 +157,24 @@ ankunft_buero: 16:45
 - Text in UTF-8 (Umlaute!), Zeilenenden `\n`.
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
+
+Notizen (Reiter „Notizen“, eine Liste ohne Ordner): eine Datei pro Notiz unter
+`notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md` (lokale Zeit, mit Sekunden).
+
+```markdown
+---
+erstellt: 2026-11-28 18:42
+von: AB
+wichtig: ja
+---
+
+Text der Notiz …
+```
+
+- `von` (Kürzel, max. 10 Zeichen, ohne `:` und Zeilenumbruch) und `wichtig`
+  sind freiwillig; fehlen sie, fehlt die Zeile.
+- Commit-Nachricht: `Notiz JJJJ-MM-TT SS:MM` bzw. `… aktualisiert` bzw.
+  `… gelöscht`.
 
 Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Name nur
 `a-z`, `0-9`, `-` (z. B. `gh.md`). Bereiche: `aussendienst` und `innendienst`

@@ -15,7 +15,7 @@
   <meta name="referrer" content="no-referrer">
 
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#11161c">
+  <meta name="theme-color" content="#0e1a1e">
   <title>Digitaler Kollege</title>
 
   <!-- Installierbar machen: Steckbrief der App und App-Symbole -->
@@ -36,7 +36,7 @@
   </header>
 
   <main class="inhalt">
-    <!-- Seite 1: Heute (Tagesabschluss) -->
+    <!-- Seite 1: Tagebuch (Tagesabschluss). Adresse bleibt #heute, damit alte Links weiter gehen. -->
     <section id="seite-heute" class="seite" aria-labelledby="titel-heute">
       <h2 id="titel-heute">Tagesabschluss</h2>
 
@@ -85,7 +85,50 @@
       <div id="verlauf-liste" class="verlauf-liste"></div>
     </section>
 
-    <!-- Seite 3: Wissen (Almanach). wissen.js wechselt zwischen Übersicht und einzelner Seite. -->
+    <!-- Seite 3: Notizen (eine Liste, neueste oben). notizen.js füllt sie. -->
+    <section id="seite-notizen" class="seite" aria-labelledby="titel-notizen" hidden>
+      <h2 id="titel-notizen">Notizen</h2>
+
+      <form id="notiz-formular" class="karte formular" novalidate>
+        <fieldset id="notiz-bereich" class="ohne-rahmen">
+          <label for="notiz-text" id="notiz-text-label">Neue Notiz</label>
+          <textarea id="notiz-text" rows="3" placeholder="Kurz festhalten, z. B. ein Tipp von einem Kollegen"></textarea>
+
+          <label for="notiz-von">Von (Kürzel, freiwillig)</label>
+          <input id="notiz-von" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="z. B. AB">
+
+          <label class="ankreuzen" for="notiz-wichtig">
+            <input id="notiz-wichtig" type="checkbox">
+            <span>Wichtig ⭐</span>
+          </label>
+
+          <div class="knopfreihe">
+            <button type="submit" id="knopf-notiz-speichern" class="knopf">Notiz speichern</button>
+            <button type="button" id="knopf-notiz-abbrechen" class="knopf knopf-zweit" hidden>Abbrechen</button>
+          </div>
+        </fieldset>
+        <p id="notiz-formular-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <div class="karte notiz-filter">
+        <label for="notiz-suche" class="unsichtbar">Notizen durchsuchen</label>
+        <input id="notiz-suche" type="search" autocomplete="off" placeholder="Suchen …">
+        <div class="filterzeile">
+          <label class="ankreuzen" for="notiz-nur-wichtig">
+            <input id="notiz-nur-wichtig" type="checkbox">
+            <span>Nur wichtige</span>
+          </label>
+          <button type="button" id="knopf-notizen-laden" class="knopf knopf-zweit knopf-klein">Aktualisieren</button>
+        </div>
+      </div>
+
+      <p id="notizen-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+      <p id="notizen-anzahl" class="hinweis klein notiz-anzahl" aria-live="polite"></p>
+      <!-- Hier setzt notizen.js die Notizen als Karten ein (nur als Text) -->
+      <div id="notizen-liste"></div>
+    </section>
+
+    <!-- Seite 4: Wissen (Almanach). wissen.js wechselt zwischen Übersicht und einzelner Seite. -->
     <section id="seite-wissen" class="seite" aria-labelledby="titel-wissen" hidden>
       <!-- Ansicht 1: Übersicht aller Wissensseiten -->
       <div id="wissen-uebersicht">
@@ -169,7 +212,7 @@
       </div>
     </section>
 
-    <!-- Seite 4: Mehr (Einstellungen) -->
+    <!-- Seite 5: Mehr (Einstellungen) -->
     <section id="seite-mehr" class="seite" aria-labelledby="titel-mehr" hidden>
       <h2 id="titel-mehr">Einstellungen</h2>
 
@@ -229,13 +272,20 @@
         <path d="M12 3 3 19h18L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
         <circle cx="12" cy="14" r="2" fill="currentColor"/>
       </svg>
-      <span>Heute</span>
+      <span>Tagebuch</span>
     </a>
     <a class="reiter" href="#verlauf" data-reiter="verlauf">
       <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M5 6h14M5 12h14M5 18h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
       <span>Verlauf</span>
+    </a>
+    <a class="reiter" href="#notizen" data-reiter="notizen">
+      <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8.5 11h7M8.5 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Notizen</span>
     </a>
     <a class="reiter" href="#wissen" data-reiter="wissen">
       <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">

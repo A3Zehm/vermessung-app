@@ -140,6 +140,13 @@ export async function speichereDatei(zugang, pfad, text, nachricht, sha) {
   return antwort.content.sha;
 }
 
+// Löscht eine Datei. Braucht die Kennung (sha) der aktuellen Version, damit nie
+// aus Versehen eine inzwischen geänderte Datei verschwindet. Im Versionsverlauf
+// des Daten-Repositorys bleibt sie trotzdem erhalten.
+export async function loescheDatei(zugang, pfad, nachricht, sha) {
+  await githubAnfrage(dateiAdresse(zugang, pfad), zugang, { methode: 'DELETE', daten: { message: nachricht, sha } });
+}
+
 // Liefert die Pfade ALLER Dateien im Repository mit einer einzigen Anfrage,
 // z. B. ["README.md", "tagebuch/2026/11/2026-11-27.md", …].
 export async function ladeDateiliste(zugang) {

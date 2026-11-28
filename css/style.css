@@ -4,13 +4,17 @@
 
 /* ---------- Farben und Größen an einer Stelle ---------- */
 :root {
-  --hintergrund: #11161c;   /* Seitenhintergrund */
-  --flaeche: #1b232c;       /* Karten, Eingabefelder */
-  --flaeche-hell: #26303b;  /* Rahmen, Trennlinien */
-  --text: #e8edf2;          /* normale Schrift */
-  --text-leise: #9aa7b4;    /* Nebeninfos */
-  --akzent: #f5a524;        /* Signalfarbe (wie Vermessungs-Orange) */
-  --akzent-text: #1a1206;   /* Schrift auf Akzentfarbe */
+  /* Farbwelt „Petrol“: dunkles Blaugrün, Akzent Türkis – ruhig, wie eine Karten-App */
+  --hintergrund: #0e1a1e;   /* Seitenhintergrund */
+  --flaeche: #15262c;       /* Karten, Eingabefelder */
+  --flaeche-hell: #21373f;  /* Rahmen, Trennlinien */
+  --text: #e4eff1;          /* normale Schrift */
+  --text-leise: #8fa8ae;    /* Nebeninfos */
+  --akzent: #2bb3a3;        /* Signalfarbe: Türkis */
+  --akzent-text: #04201c;   /* Schrift auf Akzentfarbe */
+  --akzent-zart: rgba(43, 179, 163, 0.14); /* Hintergrund für markierte Dinge */
+  --warnung: #e3b341;       /* Hinweise „Achtung“ und „wichtig“ */
+  --innen: #5b8def;         /* Abzeichen Innendienst */
   --gut: #4cc38a;           /* Erfolgsmeldungen */
   --schlecht: #ff6b6b;      /* Fehlermeldungen */
 
@@ -133,7 +137,7 @@ select {
 
 input::placeholder,
 textarea::placeholder {
-  color: #6b7785;
+  color: #5f7a81;
 }
 
 .formular .hinweis.klein {
@@ -231,7 +235,7 @@ textarea {
 }
 
 .meldung-warnung {
-  border-left-color: var(--akzent);
+  border-left-color: var(--warnung);
   font-weight: 600;
 }
 
@@ -296,7 +300,7 @@ textarea {
 }
 
 .abzeichen-innen {
-  background: #3b82c4;
+  background: var(--innen);
   color: #fff;
 }
 
@@ -442,6 +446,97 @@ textarea {
   font-size: 0.9rem;
 }
 
+/* ---------- Notizen ---------- */
+/* Ankreuzfeld mit großer Tippfläche (ganze Zeile antippbar) */
+.formular .ankreuzen,
+.ankreuzen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 12px 0 0;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ankreuzen input {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--akzent);
+  flex: 0 0 auto;
+}
+
+.notiz-filter .filterzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notiz-filter .ankreuzen {
+  margin-top: 4px;
+}
+
+#notiz-von {
+  max-width: 180px;
+}
+
+.notiz-anzahl {
+  margin: 4px 4px 10px;
+}
+
+.notiz-zeit {
+  margin-right: auto; /* schiebt die Abzeichen nach rechts */
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
+.notiz-text {
+  margin-top: 8px;
+}
+
+.notiz-wichtig {
+  border-left: 4px solid var(--warnung);
+}
+
+.abzeichen-von {
+  background: var(--akzent-zart);
+  color: var(--akzent);
+}
+
+.abzeichen-wichtig {
+  background: rgba(227, 179, 65, 0.16);
+  color: var(--warnung);
+}
+
+.knopfreihe-klein {
+  margin-top: 12px;
+}
+
+.knopfreihe-klein .knopf {
+  flex: 0 0 auto;
+}
+
+/* Unauffälliger Knopf (z. B. Löschen): grauer Rahmen, rote Schrift */
+.knopf-leise {
+  border-color: var(--flaeche-hell);
+  background: transparent;
+  color: var(--schlecht);
+}
+
+/* Nur für Vorleseprogramme sichtbar */
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ---------- Reiterleiste unten ---------- */
 .reiterleiste {
   position: fixed;
@@ -473,8 +568,15 @@ textarea {
   height: 26px;
 }
 
-/* Der gerade aktive Reiter leuchtet in der Akzentfarbe */
+/* Der gerade aktive Reiter leuchtet in der Akzentfarbe, mit zartem Hintergrund */
 .reiter[aria-current="page"] {
   color: var(--akzent);
   font-weight: 600;
+}
+
+.reiter[aria-current="page"] .reiter-symbol {
+  padding: 2px 10px;
+  width: 46px;
+  border-radius: 999px;
+  background: var(--akzent-zart);
 }

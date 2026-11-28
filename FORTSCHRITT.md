@@ -16,7 +16,7 @@ Handy.
       `FORTSCHRITT.md`, lokaler Schutz vor versehentlichem Commit von
       `KONZEPT.md` und Tokens (pre-commit-Haken)
 - [x] Schritt 1 – App-Gerüst: `index.html`, `css/style.css`, `js/app.js`;
-      dunkle Oberfläche, Reiterleiste (Heute, Verlauf, Mehr) mit Sprungmarken
+      dunkle Oberfläche, Reiterleiste (damals Heute, Verlauf, Mehr) mit Sprungmarken
       (`#heute` …), Datum in der Kopfzeile, Inhaltsschutz (CSP)
 
 - [x] Startdatei `app-starten.cmd` (Doppelklick startet Server + Browser)
@@ -83,13 +83,26 @@ Handy.
       Allgemeines, 23 Dateien) ins private Daten-Repo hochgeladen. App
       hochgeladen (v4 live).
 
+- [x] Schritt 9 – Notizen, „Tagebuch“, neues Aussehen (28.11.2026):
+      Reiter „Heute“ heißt jetzt „Tagebuch“ (Adresse bleibt `#heute`).
+      Neuer Reiter „Notizen“ (`js/notizen.js`, `js/notizen-daten.js`): neue Notiz
+      mit Text, „von“ (Kürzel) und „wichtig“; Liste neueste oben; Suche (Umlaute
+      egal, kurze Wörter nur am Wortanfang); Filter „Nur wichtige“; Bearbeiten
+      und Löschen (mit Rückfrage und Schutz vor Überschreiben). Eine Datei pro
+      Notiz unter `notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md`. `loescheDatei` in
+      `github.js`. Farbwelt Petrol/Türkis statt Schwarz/Orange.
+      Service Worker → `v5`. Getestet mit nachgespielten GitHub-Antworten
+      (anlegen, leere Notiz, eingeschleuster HTML-Code nur als Text, Kopfzeilen-
+      Trick im „von“-Feld abgefangen, Bearbeiten mit Konflikt, Löschen, Suche,
+      Handy-Ansicht mit 5 Reitern). **Noch nicht hochgeladen.**
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm
       hinzugefügt (28.11.2026)
 - [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
 - [ ] Neue Reihenfolge (28.11.2026, Wissen vorgezogen):
-      ~~A Reiter „Wissen“~~ (fertig), B Glossar, C Schnellerfassung, D Einsortieren der Tagesnotizen,
+      ~~A Reiter „Wissen“~~ (fertig), B Glossar, ~~C Schnellerfassung~~ (als Reiter „Notizen“ fertig), D Einsortieren der Notizen,
       danach Serie (Streak) und Backup
 
 ## Offene Fragen
