@@ -144,7 +144,8 @@ Datei schon, wird sie aktualisiert (mit ihrer `sha`), nie doppelt angelegt.
 ---
 datum: 2026-01-15
 auftragsart: Lageplan
-ankunft_buero: 07:15
+ankunft_morgens: 07:15
+ankunft_nachmittags: 16:45
 strasse: Musterweg
 stadtteil: Altona
 ---
@@ -164,12 +165,15 @@ stadtteil: Altona
 …
 ```
 
-- `auftragsart`, `ankunft_buero` (Ankunft im Büro morgens, `SS:MM`), `strasse`
+- `auftragsart`, `ankunft_morgens` und `ankunft_nachmittags` (Ankunft im Büro,
+  `SS:MM`), `strasse`
   (ohne Hausnummer) und `stadtteil` sind freiwillig; fehlt die Angabe, fehlt die
   Zeile. Die Auftragsarten und ihre **Farben** (für den Kalender im Verlauf)
   stehen in `AUFTRAGSARTEN` in `js/tagebuch.js`.
 - Im Reiter heißt es „Tagebuch“; in der Datei bleiben `# Tagesabschluss …` und
   die Commit-Nachrichten wie bisher (damit alte und neue Dateien gleich sind).
+- Ältere Einträge haben `ankunft_buero`: vor 12:00 gilt sie als morgens, ab
+  12:00 als nachmittags; beim Speichern landet sie im passenden neuen Feld.
 - Ältere Einträge haben stattdessen `tagestyp: Außendienst`/`Innendienst`. Die App
   zeigt ihn weiter an und schreibt ihn beim Bearbeiten wieder mit.
 - Text in UTF-8 (Umlaute!), Zeilenenden `\n`.

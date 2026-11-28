@@ -54,12 +54,17 @@
               <option value="">– keine Angabe –</option>
             </select>
 
-            <label for="feld-ankunft">Ankunft im Büro (morgens)</label>
+            <label for="feld-ankunft-morgens">Ankunft im Büro (morgens)</label>
             <div class="zeitzeile">
-              <input id="feld-ankunft" name="ankunft" type="time">
-              <button type="button" id="knopf-jetzt" class="knopf knopf-zweit">Jetzt</button>
+              <input id="feld-ankunft-morgens" name="ankunft-morgens" type="time">
+              <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-morgens">Jetzt</button>
             </div>
-            <p class="hinweis klein">Freiwillig – leer lassen, wenn du nicht ins Büro kommst.</p>
+
+            <label for="feld-ankunft-nachmittags">Ankunft im Büro (nachmittags)</label>
+            <div class="zeitzeile">
+              <input id="feld-ankunft-nachmittags" name="ankunft-nachmittags" type="time">
+              <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-nachmittags">Jetzt</button>
+            </div>
 
             <div class="ortzeile">
               <div>

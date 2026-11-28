@@ -127,6 +127,13 @@ Handy.
       mit neuen Feldern, alter Eintrag mit Tagestyp, HTML im Text nur als
       Text, Monatswechsel, leerer Tag, Handy und PC). Hochgeladen (v9 live).
 
+- [x] Schritt 12 – Zwei Ankunftszeiten (28.11.2026): „Ankunft im Büro
+      (morgens)“ und „(nachmittags)“, je mit „Jetzt“; in der Datei
+      `ankunft_morgens`/`ankunft_nachmittags`. Alte `ankunft_buero` wird nach
+      Uhrzeit einsortiert (vor/ab 12 Uhr). Hinweistext darunter entfernt.
+      Kalender-Fenster zeigt beide. Service Worker → `v10`. Getestet mit
+      nachgespielten Antworten. **Noch nicht hochgeladen.**
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm

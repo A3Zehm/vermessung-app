@@ -37,7 +37,8 @@ function leseFormular() {
   const eintrag = {
     datum: el.datum.value,
     auftragsart: el.auftragsart.value,
-    ankunftBuero: el.ankunft.value,
+    ankunftMorgens: el.ankunftMorgens.value,
+    ankunftNachmittags: el.ankunftNachmittags.value,
     strasse: el.strasse.value.trim(),
     stadtteil: el.stadtteil.value.trim(),
     tagestyp: alterTagestyp,
@@ -49,7 +50,8 @@ function leseFormular() {
 }
 
 function fuelleFormular(eintrag) {
-  el.ankunft.value = eintrag.ankunftBuero || '';
+  el.ankunftMorgens.value = eintrag.ankunftMorgens || '';
+  el.ankunftNachmittags.value = eintrag.ankunftNachmittags || '';
   setzeAuftragsart(eintrag.auftragsart || '');
   el.strasse.value = eintrag.strasse || '';
   el.stadtteil.value = eintrag.stadtteil || '';
@@ -92,8 +94,10 @@ function pruefeEintrag(eintrag) {
     return { text: 'Bitte ein gültiges Datum wählen.', feld: el.datum };
   }
   // Die Uhrzeit ist freiwillig – aber wenn eine da ist, muss sie stimmen
-  if (eintrag.ankunftBuero && !istGueltigeUhrzeit(eintrag.ankunftBuero)) {
-    return { text: 'Bitte die Ankunftszeit vollständig eingeben (Stunden und Minuten) oder das Feld leeren.', feld: el.ankunft };
+  for (const [wert, feld] of [[eintrag.ankunftMorgens, el.ankunftMorgens], [eintrag.ankunftNachmittags, el.ankunftNachmittags]]) {
+    if (wert && !istGueltigeUhrzeit(wert)) {
+      return { text: 'Bitte die Ankunftszeit vollständig eingeben (Stunden und Minuten) oder das Feld leeren.', feld };
+    }
   }
   for (const frage of FRAGEN) {
     if (!eintrag[frage.schluessel]) {
@@ -258,7 +262,8 @@ export function initHeute() {
   el.datum = document.getElementById('feld-datum');
   el.status = document.getElementById('eintrag-status');
   el.meldung = document.getElementById('heute-meldung');
-  el.ankunft = document.getElementById('feld-ankunft');
+  el.ankunftMorgens = document.getElementById('feld-ankunft-morgens');
+  el.ankunftNachmittags = document.getElementById('feld-ankunft-nachmittags');
   el.auftragsart = document.getElementById('feld-auftragsart');
   el.strasse = document.getElementById('feld-strasse');
   el.stadtteil = document.getElementById('feld-stadtteil');
@@ -268,7 +273,6 @@ export function initHeute() {
     option.textContent = art.name;
     el.auftragsart.append(option);
   }
-  el.jetzt = document.getElementById('knopf-jetzt');
   el.felder = {};
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel] = document.getElementById('feld-' + frage.schluessel);
@@ -288,11 +292,14 @@ export function initHeute() {
     }
   });
 
-  el.jetzt.addEventListener('click', () => {
-    el.ankunft.value = jetztAlsText();
-    ungespeichert = true;
-    versteckeMeldung(el.meldung);
-  });
+  // „Jetzt“ trägt die aktuelle Uhrzeit in das Feld daneben ein
+  for (const knopf of document.querySelectorAll('.knopf-jetzt')) {
+    knopf.addEventListener('click', () => {
+      document.getElementById(knopf.dataset.feld).value = jetztAlsText();
+      ungespeichert = true;
+      versteckeMeldung(el.meldung);
+    });
+  }
 
   el.datum.addEventListener('change', () => ladeEintrag(el.datum.value));
   el.formular.addEventListener('submit', speichern);

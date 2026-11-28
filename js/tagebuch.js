@@ -1,10 +1,14 @@
 // tagebuch.js – wandelt einen Tagesabschluss in Markdown um und zurück.
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
-//   { datum: "2026-11-27", auftragsart: "Lageplan", ankunftBuero: "07:15",
+//   { datum: "2026-11-27", auftragsart: "Lageplan",
+//     ankunftMorgens: "07:15", ankunftNachmittags: "16:45",
 //     strasse: "Musterweg", stadtteil: "Altona",
 //     gemacht: "…", gelernt: "…", morgen: "…" }
-// auftragsart, ankunftBuero, strasse und stadtteil sind freiwillig ("" = nicht angegeben).
+// Alle Angaben außer Datum und den drei Fragen sind freiwillig ("" = nicht angegeben).
+// Ältere Einträge haben nur „ankunft_buero“: Vor 12 Uhr zählt sie als Ankunft
+// morgens, ab 12 Uhr als Ankunft nachmittags. Beim Speichern wird sie in das
+// passende neue Feld geschrieben.
 // Datenschutz: Straße ohne Hausnummer, keine Namen.
 // Ältere Einträge haben stattdessen einen tagestyp ("Außendienst"/"Innendienst").
 // Er wird beim Lesen übernommen und beim Speichern wieder mitgeschrieben,
@@ -138,8 +142,11 @@ export function erzeugeMarkdown(eintrag) {
   if (einzeilig(eintrag.auftragsart)) {
     zeilen.push('auftragsart: ' + einzeilig(eintrag.auftragsart));
   }
-  if (istGueltigeUhrzeit(eintrag.ankunftBuero)) {
-    zeilen.push('ankunft_buero: ' + eintrag.ankunftBuero);
+  if (istGueltigeUhrzeit(eintrag.ankunftMorgens)) {
+    zeilen.push('ankunft_morgens: ' + eintrag.ankunftMorgens);
+  }
+  if (istGueltigeUhrzeit(eintrag.ankunftNachmittags)) {
+    zeilen.push('ankunft_nachmittags: ' + eintrag.ankunftNachmittags);
   }
   if (einzeilig(eintrag.strasse)) {
     zeilen.push('strasse: ' + einzeilig(eintrag.strasse));
@@ -169,10 +176,11 @@ function ohneAnfuehrungszeichen(wert) {
 // Ist die Datei anders aufgebaut als erwartet, bleiben die Felder einfach leer.
 export function leseMarkdown(text) {
   const eintrag = {
-    datum: '', auftragsart: '', ankunftBuero: '', strasse: '', stadtteil: '', tagestyp: '',
+    datum: '', auftragsart: '', ankunftMorgens: '', ankunftNachmittags: '', strasse: '', stadtteil: '', tagestyp: '',
     gemacht: '', gelernt: '', morgen: '',
   };
   let inhalt = String(text || '').replace(/\r\n?/g, '\n');
+  let altAnkunft = '';
 
   // 1. Kopf (Frontmatter) zwischen den beiden "---"-Zeilen lesen
   const kopf = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(inhalt);
@@ -186,8 +194,14 @@ export function leseMarkdown(text) {
       if (teil[1] === 'datum') {
         eintrag.datum = wert;
       }
+      if (teil[1] === 'ankunft_morgens' && istGueltigeUhrzeit(wert)) {
+        eintrag.ankunftMorgens = wert;
+      }
+      if (teil[1] === 'ankunft_nachmittags' && istGueltigeUhrzeit(wert)) {
+        eintrag.ankunftNachmittags = wert;
+      }
       if (teil[1] === 'ankunft_buero' && istGueltigeUhrzeit(wert)) {
-        eintrag.ankunftBuero = wert;
+        altAnkunft = wert; // ältere Einträge – wird unten einsortiert
       }
       if (teil[1] === 'tagestyp') {
         eintrag.tagestyp = wert;
@@ -203,6 +217,14 @@ export function leseMarkdown(text) {
       }
     }
     inhalt = inhalt.slice(kopf[0].length);
+  }
+  // Alte „ankunft_buero“ nach der Uhrzeit einsortieren (nur wenn das Feld noch frei ist)
+  if (altAnkunft) {
+    if (altAnkunft < '12:00' && !eintrag.ankunftMorgens) {
+      eintrag.ankunftMorgens = altAnkunft;
+    } else if (altAnkunft >= '12:00' && !eintrag.ankunftNachmittags) {
+      eintrag.ankunftNachmittags = altAnkunft;
+    }
   }
 
   // 2. Die drei Abschnitte anhand ihrer Überschriften einsammeln

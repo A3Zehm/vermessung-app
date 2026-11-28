@@ -251,8 +251,11 @@ function oeffneFenster(datum) {
         teile.push(neu('span', 'abzeichen abzeichen-zeit', eintrag.tagestyp));
       }
       const angaben = neu('div', 'tag-angaben');
-      if (eintrag.ankunftBuero) {
-        angaben.append(zeile('Ankunft im Büro', eintrag.ankunftBuero + ' Uhr'));
+      if (eintrag.ankunftMorgens) {
+        angaben.append(zeile('Ankunft morgens', eintrag.ankunftMorgens + ' Uhr'));
+      }
+      if (eintrag.ankunftNachmittags) {
+        angaben.append(zeile('Ankunft nachmittags', eintrag.ankunftNachmittags + ' Uhr'));
       }
       const ort = [eintrag.strasse, eintrag.stadtteil].filter(Boolean).join(', ');
       if (ort) {
