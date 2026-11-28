@@ -140,6 +140,10 @@ Handy.
       Stichen ist der Stein frei → 1 Punkt. Punkte bleiben im localStorage
       (`vermessung-app.spiel.*`). Bewegung über Gelenk-Posen (Einstechen,
       Hebeln, Anheben, Werfen). Service Worker → `v11`. Getestet in Edge.
+      Danach: blauer Himmel (Boden tiefer), sehr langsam ziehende Wolken,
+      Figur und Stein kleiner (3 statt 4 Bildpunkte je Pixel), bunte Vögel
+      fliegen von links quer über die ganze App (Fläche lässt Klicks durch).
+      Service Worker → `v13`.
 
 ## Als Nächstes
 

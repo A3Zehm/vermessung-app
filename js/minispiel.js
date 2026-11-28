@@ -14,8 +14,21 @@
 //    Knie und Ellbogen werden ausgerechnet, damit Hände und Füße an Spaten und
 //    Boden bleiben. So wirkt die Bewegung echt, obwohl alles aus Pixeln ist.
 
-const PIXEL = 4; // ein Spiel-Pixel = 4 Bildschirm-Pixel
-const OBERFLAECHE = 30; // Höhe der Erdoberfläche (in Spiel-Pixeln von oben)
+const PIXEL = 3; // ein Spiel-Pixel = 3 Bildschirm-Pixel
+
+// Himmel von oben (dunkleres Blau) bis zum Horizont (hell), in Stufen wie bei
+// alten Spielkonsolen; an den Übergängen ein Schachbrett-Muster.
+const HIMMEL = ['#2f6fc9', '#3c7fd6', '#4b8fdf', '#5d9fe7', '#72afed', '#8bc0f1', '#a6d0f4'];
+
+// Vogelarten: Flügel, Körper, Bauch/Brust, Schnabel
+const VOGELARTEN = [
+  { fluegel: '#59606e', koerper: '#6e7684', bauch: '#d8dee6', schnabel: '#f0b030' }, // Grau
+  { fluegel: '#2f63c8', koerper: '#3f7ae0', bauch: '#f2f2f2', schnabel: '#2a2a2a' }, // Blau (Meise)
+  { fluegel: '#7a4a22', koerper: '#9a5f2c', bauch: '#ff7a3a', schnabel: '#2a2a2a' }, // Rotkehlchen
+  { fluegel: '#d9a400', koerper: '#f5c518', bauch: '#fff0a0', schnabel: '#e07a10' }, // Gelb
+  { fluegel: '#2f7a3a', koerper: '#3f9a48', bauch: '#c9f0b0', schnabel: '#2a2a2a' }, // Grün
+  { fluegel: '#b8323a', koerper: '#d8434b', bauch: '#ffb0a8', schnabel: '#2a2a2a' }, // Rot
+];
 
 // Gespeicherte Werte – Vorsatz „vermessung-app.“, damit sich nichts mit der
 // Nachbar-App auf derselben Adresse überschneidet.
@@ -233,6 +246,9 @@ export function initMinispiel() {
   localStorage.setItem(SCHLUESSEL_ZIEL, String(ziel));
 
   // Größe und Boden
+  let oberflaeche = 30; // Höhe der Erdoberfläche (in Spiel-Pixeln von oben)
+  let himmel = null; // vorberechnetes Himmelsbild
+  let wolken = [];
   let breite = 0;
   let hoehe = 0;
   let boden = null; // vorberechnetes Bodenbild
@@ -266,7 +282,7 @@ export function initMinispiel() {
   // Boden-Bilder neu berechnen (bei neuer Größe oder neuer Runde)
   function baueBoden() {
     const zufall = zufallMitStart(bodenStart);
-    const tiefe = hoehe - OBERFLAECHE;
+    const tiefe = hoehe - oberflaeche;
 
     boden = document.createElement('canvas');
     bodenDunkel = document.createElement('canvas');
@@ -283,16 +299,16 @@ export function initMinispiel() {
     const anzahlKiesel = Math.round((breite * tiefe) / 90);
     for (let i = 0; i < anzahlKiesel; i++) {
       const kx = Math.floor(zufall() * breite);
-      const ky = OBERFLAECHE + 4 + Math.floor(zufall() * (tiefe - 4));
+      const ky = oberflaeche + 4 + Math.floor(zufall() * (tiefe - 4));
       kiesel.add(ky * breite + kx);
       if (zufall() < 0.5) kiesel.add(ky * breite + kx + 1);
     }
 
-    for (let y = OBERFLAECHE; y < hoehe; y++) {
+    for (let y = oberflaeche; y < hoehe; y++) {
       for (let x = 0; x < breite; x++) {
         // Schichtgrenzen leicht wellig
         const wellig = Math.sin(x * 0.35 + welle + y * 0.02) * 1.4;
-        const anteil = (y - OBERFLAECHE + wellig) / tiefe;
+        const anteil = (y - oberflaeche + wellig) / tiefe;
         const schicht = SCHICHTEN.find((s) => anteil < s.bis) ?? SCHICHTEN[SCHICHTEN.length - 1];
         let [r, g, b] = schicht.farbe;
         const rauschen = 0.9 + zufall() * 0.18;
@@ -327,6 +343,80 @@ export function initMinispiel() {
     }
   }
 
+  // Himmel in Farbstufen malen (mit Schachbrett-Übergang wie bei 8-Bit-Spielen)
+  function baueHimmel() {
+    himmel = document.createElement('canvas');
+    himmel.width = breite;
+    himmel.height = oberflaeche + 1;
+    const hctx = himmel.getContext('2d');
+    const muster = [
+      [0.2, 0.7],
+      [0.95, 0.45],
+    ];
+    for (let y = 0; y <= oberflaeche; y++) {
+      const t = (y / oberflaeche) * (HIMMEL.length - 1);
+      const stufe = Math.floor(t);
+      const rest = Math.min(1, Math.max(0, (t - stufe - 0.7) / 0.3)); // nur kurz vor der nächsten Stufe mischen
+      for (let x = 0; x < breite; x++) {
+        const naechste = rest > muster[y % 2][x % 2] && stufe < HIMMEL.length - 1;
+        hctx.fillStyle = HIMMEL[naechste ? stufe + 1 : stufe];
+        hctx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Wolken behalten ihre Lage, wenn sie schon da sind
+    if (wolken.length === 0) {
+      const anzahl = Math.max(2, Math.round(breite / 24));
+      for (let i = 0; i < anzahl; i++) {
+        wolken.push(neueWolke((breite / anzahl) * i + Math.random() * 8));
+      }
+    }
+    for (const w of wolken) {
+      w.y = Math.min(w.y, Math.max(2, oberflaeche - 22));
+    }
+  }
+
+  // Eine Wolke aus mehreren runden „Beulen“ zusammensetzen
+  function neueWolke(startX) {
+    const b = 14 + Math.floor(Math.random() * 12);
+    const h = 9;
+    const bild = document.createElement('canvas');
+    bild.width = b;
+    bild.height = h;
+    const c = bild.getContext('2d');
+    const beulen = [];
+    const anzahl = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < anzahl; i++) {
+      const r = 2.5 + Math.random() * 2.2;
+      beulen.push({ x: 3 + ((b - 6) * (i + 0.5)) / anzahl + (Math.random() - 0.5) * 2, y: h - 1.5 - r * 0.8, r });
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < b; x++) {
+        const unten = y >= h - 3 && x >= 2 && x < b - 2; // flache Unterseite
+        const drin = unten || beulen.some((p) => (x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2 <= p.r * p.r);
+        if (!drin) continue;
+        c.fillStyle = y >= h - 2 ? '#d3e1ee' : '#ffffff';
+        c.fillRect(x, y, 1, 1);
+      }
+    }
+    return {
+      bild,
+      x: startX,
+      y: 2 + Math.floor(Math.random() * Math.max(1, oberflaeche - 24)),
+      tempo: 0.5 + Math.random() * 0.9, // Spiel-Pixel pro Sekunde: sehr langsam
+    };
+  }
+
+  function bewegeWolken(dt) {
+    for (const w of wolken) {
+      w.x += w.tempo * dt;
+      if (w.x > breite) {
+        const neu = neueWolke(0);
+        Object.assign(w, neu, { x: -neu.bild.width - Math.random() * 20 });
+      }
+    }
+  }
+
   // Größe an die Seitenleiste anpassen
   function passeGroesseAn() {
     const neueBreite = Math.floor(feld.clientWidth / PIXEL);
@@ -345,13 +435,17 @@ export function initMinispiel() {
     leinwand.style.height = hoehe * PIXEL + 'px';
     leinwand.style.left = Math.floor((feld.clientWidth - breite * PIXEL) / 2) + 'px';
 
+    // Boden beginnt tiefer (gut 40 % Himmel), aber es bleibt genug zum Graben
+    oberflaeche = Math.max(30, Math.min(Math.round(hoehe * 0.42), hoehe - 55));
+    baueHimmel();
+
     const grubeBreite = Math.min(26, breite - 12);
     grubeLinks = Math.floor((breite - grubeBreite) / 2);
     grubeRechts = grubeLinks + grubeBreite;
     fussX = grubeLinks + 7;
     steinX = fussX - 2;
     steinY = hoehe - 3 - STEIN_H;
-    maxTiefe = steinY - OBERFLAECHE;
+    maxTiefe = steinY - oberflaeche;
     tiefeAngezeigt = zielTiefe();
     hintergrund = getComputedStyle(feld).getPropertyValue('--flaeche').trim() || hintergrund;
     baueBoden();
@@ -573,17 +667,23 @@ export function initMinispiel() {
   function maleSzene(dt) {
     ctx.clearRect(0, 0, breite, hoehe);
     const tiefe = Math.round(tiefeAngezeigt);
-    const grubenBoden = OBERFLAECHE + tiefe;
+    const grubenBoden = oberflaeche + tiefe;
+
+    // Himmel und langsam ziehende Wolken
+    ctx.drawImage(himmel, 0, 0);
+    for (const w of wolken) {
+      ctx.drawImage(w.bild, Math.round(w.x), w.y);
+    }
 
     // Boden (seitliche Wände) und Rückwand der Grube
-    ctx.drawImage(boden, 0, OBERFLAECHE, breite, hoehe - OBERFLAECHE, 0, OBERFLAECHE, breite, hoehe - OBERFLAECHE);
+    ctx.drawImage(boden, 0, oberflaeche, breite, hoehe - oberflaeche, 0, oberflaeche, breite, hoehe - oberflaeche);
     if (tiefe > 0) {
       const b = grubeRechts - grubeLinks;
-      ctx.drawImage(bodenDunkel, grubeLinks, OBERFLAECHE, b, tiefe, grubeLinks, OBERFLAECHE, b, tiefe);
+      ctx.drawImage(bodenDunkel, grubeLinks, oberflaeche, b, tiefe, grubeLinks, oberflaeche, b, tiefe);
       // Schatten an den Kanten der Grube
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.fillRect(grubeLinks, OBERFLAECHE, 2, tiefe);
-      ctx.fillRect(grubeLinks, OBERFLAECHE, b, 2);
+      ctx.fillRect(grubeLinks, oberflaeche, 2, tiefe);
+      ctx.fillRect(grubeLinks, oberflaeche, b, 2);
       // lockerer Sand auf dem Grubenboden
       ctx.fillStyle = 'rgba(255,220,170,0.25)';
       ctx.fillRect(grubeLinks, grubenBoden, b, 1);
@@ -598,7 +698,7 @@ export function initMinispiel() {
         const a = (x - mitte) / halb;
         const h = Math.round(haufenHoehe * Math.max(0, 1 - a * a));
         for (let y = 1; y <= h; y++) {
-          punkt(ctx, x, OBERFLAECHE - y, (x * 7 + y * 3) % 5 === 0 ? '#c4925a' : '#8a5a35');
+          punkt(ctx, x, oberflaeche - y, (x * 7 + y * 3) % 5 === 0 ? '#c4925a' : '#8a5a35');
         }
       }
     }
@@ -608,9 +708,9 @@ export function initMinispiel() {
       const inGrube = halm.x >= grubeLinks && halm.x < grubeRechts;
       if (inGrube && tiefe > 0) continue;
       if (halm.x >= grubeRechts && haufenHoehe >= 1) continue;
-      punkt(ctx, halm.x, OBERFLAECHE, F.gras);
+      punkt(ctx, halm.x, oberflaeche, F.gras);
       for (let y = 1; y <= halm.h; y++) {
-        punkt(ctx, halm.x, OBERFLAECHE - y, halm.hell ? F.grasHell : F.gras);
+        punkt(ctx, halm.x, oberflaeche - y, halm.hell ? F.grasHell : F.gras);
       }
     }
 
@@ -704,7 +804,7 @@ export function initMinispiel() {
 
     // Ereignisse innerhalb des Stichs: Einstechen (Sand spritzt) und Werfen
     if (stichLaeuft) {
-      const grubenBoden = OBERFLAECHE + tiefeAngezeigt;
+      const grubenBoden = oberflaeche + tiefeAngezeigt;
       const basisX = fussX - FIGUR_X;
       const basisY = grubenBoden - FIGUR_Y;
       if (vorher < 0.22 && stichT >= 0.22) {
@@ -746,6 +846,97 @@ export function initMinispiel() {
       zustand = 'graben';
       zustandZeit = 0;
     }
+
+    bewegeWolken(dt);
+    bewegeVoegel(dt);
+  }
+
+  // --- Vögel: starten links im Spiel-Himmel und fliegen quer über den Bildschirm ---
+  // Dafür liegt eine durchsichtige Fläche über der ganzen App. Sie lässt alle
+  // Klicks durch (pointer-events: none), man merkt sie also nicht.
+
+  const voegelFlaeche = document.createElement('canvas');
+  voegelFlaeche.className = 'minispiel-voegel';
+  voegelFlaeche.setAttribute('aria-hidden', 'true');
+  document.body.append(voegelFlaeche);
+  const vctx = voegelFlaeche.getContext('2d');
+  let voegel = [];
+  let naechsterSchwarm = 2 + Math.random() * 4;
+  let hatteVoegel = false;
+
+  function passeVoegelFlaecheAn() {
+    const b = Math.ceil(window.innerWidth / PIXEL);
+    const h = Math.ceil(window.innerHeight / PIXEL);
+    if (voegelFlaeche.width === b && voegelFlaeche.height === h) return;
+    voegelFlaeche.width = b;
+    voegelFlaeche.height = h;
+    voegelFlaeche.style.width = b * PIXEL + 'px';
+    voegelFlaeche.style.height = h * PIXEL + 'px';
+  }
+
+  // Vogel-Bildchen (Blick nach rechts), drei Flügelstellungen
+  const FLUEGEL = {
+    oben: [[0, -1], [-1, -2], [-2, -3], [0, -2]],
+    mitte: [[0, -1], [-1, -1], [-2, -1]],
+    unten: [[-1, 1], [-1, 2], [-2, 2]],
+  };
+
+  function maleVogel(v) {
+    const art = VOGELARTEN[v.art];
+    const x = Math.round(v.x);
+    const y = Math.round(v.y + Math.sin(v.zeit * 2.5 + v.phase) * 1.5);
+    // Flügelschlag, ab und zu kurz gleiten
+    const gleiten = Math.sin(v.zeit * 0.9 + v.phase) > 0.75;
+    const schlag = Math.sin(v.zeit * 14 + v.phase);
+    const stellung = gleiten ? 'mitte' : schlag > 0.35 ? 'oben' : schlag < -0.35 ? 'unten' : 'mitte';
+    const P = (dx, dy, farbe) => punkt(vctx, x + dx, y + dy, farbe);
+    P(-3, 0, art.fluegel); // Schwanz
+    P(-2, 0, art.fluegel);
+    P(-1, 0, art.koerper);
+    P(0, 0, art.koerper);
+    P(1, 0, art.koerper);
+    P(0, 1, art.bauch);
+    P(1, 1, art.bauch);
+    P(2, -1, art.koerper); // Kopf
+    P(2, 0, art.bauch);
+    P(3, 0, art.schnabel);
+    for (const [dx, dy] of FLUEGEL[stellung]) P(dx, dy, art.fluegel);
+  }
+
+  function bewegeVoegel(dt) {
+    passeVoegelFlaecheAn();
+
+    // Ab und zu startet ein kleiner Schwarm (1–3 Vögel) links im Himmel
+    naechsterSchwarm -= dt;
+    if (naechsterSchwarm <= 0) {
+      naechsterSchwarm = 6 + Math.random() * 12;
+      const rahmen = leinwand.getBoundingClientRect();
+      const startY = Math.round(rahmen.top / PIXEL) + 4 + Math.random() * Math.max(1, oberflaeche - 14);
+      const anzahl = 1 + Math.floor(Math.random() * 3);
+      const tempo = 16 + Math.random() * 10;
+      for (let i = 0; i < anzahl; i++) {
+        voegel.push({
+          x: -5 - i * (7 + Math.random() * 4),
+          y: startY + (i % 2 === 0 ? 0 : 3 + Math.random() * 3) * (i > 1 ? -1 : 1),
+          vx: tempo + (Math.random() - 0.5) * 2,
+          vy: -0.6 + Math.random() * 1.2,
+          zeit: 0,
+          phase: Math.random() * 10,
+          art: Math.floor(Math.random() * VOGELARTEN.length),
+        });
+      }
+    }
+
+    voegel = voegel.filter((v) => v.x < voegelFlaeche.width + 6);
+    if (voegel.length === 0 && !hatteVoegel) return;
+    vctx.clearRect(0, 0, voegelFlaeche.width, voegelFlaeche.height);
+    for (const v of voegel) {
+      v.zeit += dt;
+      v.x += v.vx * dt;
+      v.y += v.vy * dt;
+      maleVogel(v);
+    }
+    hatteVoegel = voegel.length > 0;
   }
 
   zeigePunkte();
