@@ -1,4 +1,4 @@
-// heute.js – das Formular „Tagesabschluss“ auf der Seite „Heute“.
+// heute.js – das Formular im Reiter „Tagebuch“ (Adresse #heute).
 //
 // Ablauf:
 // 1. Beim Öffnen steht das heutige Datum im Formular.
@@ -12,6 +12,7 @@ import { ladeDatei, speichereDatei } from './github.js';
 import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
 import {
   FRAGEN,
+  AUFTRAGSARTEN,
   heuteAlsText,
   istGueltigesDatum,
   istGueltigeUhrzeit,
@@ -33,7 +34,14 @@ const el = {}; // Die Elemente der Seite (werden in initHeute gefüllt)
 // ---------- Formular lesen und füllen ----------
 
 function leseFormular() {
-  const eintrag = { datum: el.datum.value, ankunftBuero: el.ankunft.value, tagestyp: alterTagestyp };
+  const eintrag = {
+    datum: el.datum.value,
+    auftragsart: el.auftragsart.value,
+    ankunftBuero: el.ankunft.value,
+    strasse: el.strasse.value.trim(),
+    stadtteil: el.stadtteil.value.trim(),
+    tagestyp: alterTagestyp,
+  };
   for (const frage of FRAGEN) {
     eintrag[frage.schluessel] = el.felder[frage.schluessel].value.trim();
   }
@@ -42,11 +50,26 @@ function leseFormular() {
 
 function fuelleFormular(eintrag) {
   el.ankunft.value = eintrag.ankunftBuero || '';
+  setzeAuftragsart(eintrag.auftragsart || '');
+  el.strasse.value = eintrag.strasse || '';
+  el.stadtteil.value = eintrag.stadtteil || '';
   alterTagestyp = eintrag.tagestyp || '';
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel].value = eintrag[frage.schluessel] || '';
     passeHoeheAn(el.felder[frage.schluessel]);
   }
+}
+
+// Auftragsart auswählen. Steht in einer Datei eine unbekannte (von Hand
+// geschriebene) Auftragsart, wird sie als zusätzliche Auswahl angeboten.
+function setzeAuftragsart(wert) {
+  if (wert && ![...el.auftragsart.options].some((option) => option.value === wert)) {
+    const option = document.createElement('option');
+    option.value = wert;
+    option.textContent = wert;
+    el.auftragsart.append(option);
+  }
+  el.auftragsart.value = wert;
 }
 
 function leereFormular() {
@@ -206,7 +229,7 @@ async function speichern(ereignis) {
     ungespeichert = false;
     el.status.textContent = 'Für diesen Tag gibt es einen Eintrag. Speichern aktualisiert ihn.';
     melde(
-      aktuellerSha ? 'Eintrag aktualisiert ✓' : 'Tagesabschluss gespeichert ✓ Feierabend!',
+      aktuellerSha ? 'Eintrag aktualisiert ✓' : 'Tagebuch gespeichert ✓ Feierabend!',
       'gut',
     );
   } catch (fehler) {
@@ -236,6 +259,15 @@ export function initHeute() {
   el.status = document.getElementById('eintrag-status');
   el.meldung = document.getElementById('heute-meldung');
   el.ankunft = document.getElementById('feld-ankunft');
+  el.auftragsart = document.getElementById('feld-auftragsart');
+  el.strasse = document.getElementById('feld-strasse');
+  el.stadtteil = document.getElementById('feld-stadtteil');
+  for (const art of AUFTRAGSARTEN) {
+    const option = document.createElement('option');
+    option.value = art.name;
+    option.textContent = art.name;
+    el.auftragsart.append(option);
+  }
   el.jetzt = document.getElementById('knopf-jetzt');
   el.felder = {};
   for (const frage of FRAGEN) {

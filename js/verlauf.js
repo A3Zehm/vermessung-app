@@ -1,20 +1,31 @@
-// verlauf.js – die Seite „Verlauf“: zeigt die letzten 7 Tagesabschlüsse.
+// verlauf.js – der Reiter „Verlauf“: ein Monatskalender.
 //
-// Ablauf beim Öffnen der Seite:
-// 1. Eine Anfrage holt die Liste aller Dateien im Daten-Repository.
-// 2. Wir behalten nur Tagebuch-Dateien, sortieren sie (neueste zuerst)
-//    und nehmen die ersten 7.
-// 3. Diese 7 Dateien werden gleichzeitig geladen und als Karten angezeigt.
+// Jeder Tag mit Tagebuch-Eintrag ist farbig – die Farbe zeigt die Auftragsart
+// (Liste und Farben in tagebuch.js). Tippt man auf einen Tag, öffnet sich ein
+// Fenster mit allen Angaben dieses Tages und dem Knopf „Bearbeiten“.
+//
+// Laden: Eine Anfrage holt die Liste aller Dateien (mit Versionskennung „sha“).
+// Geladen werden nur die Einträge des angezeigten Monats – und nur, wenn sie
+// neu sind oder sich geändert haben.
 
 import { ladeZugang } from './einstellungen.js';
-import { ladeDateiliste, ladeDatei } from './github.js';
+import { ladeDateibaum, ladeDatei } from './github.js';
 import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
-import { FRAGEN, datumAusPfad, datumMitWochentag, pfadFuerDatum, leseMarkdown } from './tagebuch.js';
+import {
+  FRAGEN,
+  AUFTRAGSARTEN,
+  farbeVon,
+  heuteAlsText,
+  datumAusPfad,
+  datumMitWochentag,
+  pfadFuerDatum,
+  leseMarkdown,
+} from './tagebuch.js';
 import { oeffneTag } from './heute.js';
 
-const ANZAHL = 7;
+const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
-// Kurze Überschriften für die Karten (die Fragen selbst sind recht lang)
+// Kurze Überschriften im Fenster (die Fragen selbst sind recht lang)
 const KURZTITEL = {
   gemacht: 'Gemacht',
   gelernt: 'Gelernt / aufgefallen',
@@ -22,7 +33,11 @@ const KURZTITEL = {
 };
 
 const el = {};
-let ladeNummer = 0; // Schutz, falls mehrmals schnell hintereinander geladen wird
+let ladeNummer = 0; //            Schutz, falls mehrmals schnell hintereinander geladen wird
+let shaNachDatum = new Map(); //  Datum → sha aller Tagebuch-Dateien (aus dem Dateibaum)
+const eintraege = new Map(); //   Datum → { sha, eintrag } (bereits geladene Einträge)
+let jahr; //                      Angezeigter Monat
+let monat; //                     (0 = Januar)
 
 // Kleiner Helfer: neues Element mit Klasse und (reinem!) Text anlegen.
 function neu(tag, klasse, text) {
@@ -36,44 +51,109 @@ function neu(tag, klasse, text) {
   return element;
 }
 
-// Baut die Karte für einen Tag.
-function baueKarte(datum, eintrag) {
-  const karte = neu('article', 'karte eintrag');
-
-  const kopf = neu('div', 'eintrag-kopf');
-  kopf.append(neu('h3', 'eintrag-datum', datumMitWochentag(datum)));
-  if (eintrag.ankunftBuero) {
-    const zeit = neu('span', 'abzeichen abzeichen-zeit', '🏢 ' + eintrag.ankunftBuero);
-    zeit.title = 'Ankunft im Büro';
-    zeit.setAttribute('aria-label', 'Ankunft im Büro ' + eintrag.ankunftBuero + ' Uhr');
-    kopf.append(zeit);
-  }
-  // Ältere Einträge haben noch einen Tagestyp
-  if (eintrag.tagestyp) {
-    const art = eintrag.tagestyp === 'Außendienst' ? 'aussen' : 'innen';
-    kopf.append(neu('span', 'abzeichen abzeichen-' + art, eintrag.tagestyp));
-  }
-  karte.append(kopf);
-
-  for (const frage of FRAGEN) {
-    karte.append(neu('h4', 'eintrag-frage', KURZTITEL[frage.schluessel]));
-    const antwort = eintrag[frage.schluessel];
-    karte.append(neu('p', antwort ? 'eintrag-text' : 'eintrag-text hinweis', antwort || '(leer)'));
-  }
-
-  const knopf = neu('button', 'knopf knopf-zweit knopf-klein', 'Bearbeiten');
-  knopf.type = 'button';
-  knopf.addEventListener('click', () => oeffneTag(datum));
-  karte.append(knopf);
-
-  return karte;
+// Jahr, Monat (0–11) und Tag → "JJJJ-MM-TT"
+function alsDatum(j, m, t) {
+  return j + '-' + String(m + 1).padStart(2, '0') + '-' + String(t).padStart(2, '0');
 }
 
-// Lädt die Liste neu und zeigt sie an.
+function monatsName(j, m) {
+  return new Date(j, m, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+}
+
+// ---------- Kalender zeichnen ----------
+
+function baueKalender() {
+  el.monatTitel.textContent = monatsName(jahr, monat);
+  const heute = heuteAlsText();
+
+  const zellen = WOCHENTAGE.map((name) => neu('div', 'kal-wochentag', name));
+
+  // Leere Felder vor dem 1. (Woche beginnt am Montag)
+  const ersterWochentag = (new Date(jahr, monat, 1).getDay() + 6) % 7;
+  for (let i = 0; i < ersterWochentag; i++) {
+    zellen.push(neu('div', 'kal-leer'));
+  }
+
+  const tageImMonat = new Date(jahr, monat + 1, 0).getDate();
+  const genutzteArten = new Set();
+  let anzahl = 0;
+
+  for (let tag = 1; tag <= tageImMonat; tag++) {
+    const datum = alsDatum(jahr, monat, tag);
+    const wochentag = (ersterWochentag + tag - 1) % 7;
+    const knopf = neu('button', 'kal-tag');
+    knopf.type = 'button';
+    knopf.append(neu('span', 'kal-zahl', String(tag)));
+
+    if (wochentag >= 5) {
+      knopf.classList.add('kal-wochenende');
+    }
+    if (datum === heute) {
+      knopf.classList.add('kal-heute');
+    }
+
+    let beschreibung = datumMitWochentag(datum);
+    if (shaNachDatum.has(datum)) {
+      anzahl++;
+      knopf.classList.add('kal-eintrag');
+      const geladen = eintraege.get(datum);
+      const art = geladen ? geladen.eintrag.auftragsart : '';
+      const farbe = farbeVon(art);
+      if (farbe) {
+        knopf.style.setProperty('--tagfarbe', farbe);
+        genutzteArten.add(art);
+      }
+      if (art) {
+        knopf.append(neu('span', 'kal-art', art));
+      }
+      beschreibung += ', Eintrag' + (art ? ': ' + art : '');
+    }
+    knopf.setAttribute('aria-label', beschreibung);
+    knopf.addEventListener('click', () => oeffneFenster(datum));
+    zellen.push(knopf);
+  }
+  el.raster.replaceChildren(...zellen);
+
+  // Legende: nur die Farben, die in diesem Monat vorkommen
+  const legende = AUFTRAGSARTEN.filter((art) => genutzteArten.has(art.name)).map((art) => {
+    const punkt = neu('span', 'legende-eintrag');
+    const farbe = neu('span', 'legende-farbe');
+    farbe.style.setProperty('--tagfarbe', art.farbe);
+    punkt.append(farbe, neu('span', '', art.name));
+    return punkt;
+  });
+  el.legende.replaceChildren(...legende);
+
+  el.anzahl.textContent = anzahl === 0
+    ? 'In diesem Monat noch keine Einträge.'
+    : anzahl === 1 ? '1 Eintrag in diesem Monat' : anzahl + ' Einträge in diesem Monat';
+}
+
+// ---------- Laden ----------
+
+// Lädt die Einträge des angezeigten Monats (nur neue oder geänderte).
+async function ladeMonat(zugang) {
+  const praefix = alsDatum(jahr, monat, 1).slice(0, 8); // "2026-11-"
+  const imMonat = [...shaNachDatum.entries()].filter(([datum]) => datum.startsWith(praefix));
+  await Promise.all(
+    imMonat.map(async ([datum, sha]) => {
+      const bekannt = eintraege.get(datum);
+      if (bekannt && bekannt.sha === sha) {
+        return;
+      }
+      const datei = await ladeDatei(zugang, pfadFuerDatum(datum));
+      if (datei) {
+        eintraege.set(datum, { sha: datei.sha, eintrag: leseMarkdown(datei.text) });
+      }
+    }),
+  );
+}
+
+// Holt die Dateiliste neu und zeigt den Monat an.
 async function ladeVerlauf() {
   const zugang = ladeZugang();
+  baueKalender();
   if (!zugang) {
-    el.liste.replaceChildren();
     zeigeMeldung(el.meldung, 'Noch kein GitHub-Zugang eingerichtet – siehe Reiter „Mehr“.', 'info');
     return;
   }
@@ -81,42 +161,26 @@ async function ladeVerlauf() {
   const nummer = ++ladeNummer;
   el.knopf.disabled = true;
   zeigeMeldung(el.meldung, 'Lade deine Einträge …', 'info');
-
   try {
-    // 1. + 2. Tagebuch-Dateien finden, neueste zuerst
-    const alleDaten = (await ladeDateiliste(zugang))
-      .map(datumAusPfad)
-      .filter((datum) => datum !== null)
-      .sort()
-      .reverse();
-    const neueste = alleDaten.slice(0, ANZAHL);
-
-    // 3. Die Dateien gleichzeitig laden
-    const dateien = await Promise.all(neueste.map((datum) => ladeDatei(zugang, pfadFuerDatum(datum))));
-    if (nummer !== ladeNummer) {
-      return; // Inzwischen wurde neu geladen – diese Antwort ist veraltet
-    }
-
-    const karten = [];
-    neueste.forEach((datum, i) => {
-      if (dateien[i]) {
-        karten.push(baueKarte(datum, leseMarkdown(dateien[i].text)));
+    const baum = await ladeDateibaum(zugang);
+    const neueListe = new Map();
+    for (const datei of baum) {
+      const datum = datumAusPfad(datei.pfad);
+      if (datum) {
+        neueListe.set(datum, datei.sha);
       }
-    });
-    el.liste.replaceChildren(...karten);
-
-    if (alleDaten.length === 0) {
-      zeigeMeldung(el.meldung, 'Noch keine Einträge. Dein erster Tagesabschluss erscheint hier.', 'info');
-    } else if (alleDaten.length > ANZAHL) {
-      zeigeMeldung(el.meldung, 'Die letzten ' + ANZAHL + ' von insgesamt ' + alleDaten.length + ' Einträgen.', 'info');
-    } else {
-      versteckeMeldung(el.meldung);
     }
-  } catch (fehler) {
+    shaNachDatum = neueListe;
+    await ladeMonat(zugang);
     if (nummer !== ladeNummer) {
       return;
     }
-    zeigeMeldung(el.meldung, fehler.message, 'schlecht');
+    baueKalender();
+    versteckeMeldung(el.meldung);
+  } catch (fehler) {
+    if (nummer === ladeNummer) {
+      zeigeMeldung(el.meldung, fehler.message, 'schlecht');
+    }
   } finally {
     if (nummer === ladeNummer) {
       el.knopf.disabled = false;
@@ -124,21 +188,136 @@ async function ladeVerlauf() {
   }
 }
 
+// Anderen Monat zeigen (schritt: -1 = zurück, +1 = vor, 0 = aktueller Monat)
+async function wechsleMonat(schritt) {
+  if (schritt === 0) {
+    const jetzt = new Date();
+    jahr = jetzt.getFullYear();
+    monat = jetzt.getMonth();
+  } else {
+    const ziel = new Date(jahr, monat + schritt, 1);
+    jahr = ziel.getFullYear();
+    monat = ziel.getMonth();
+  }
+  baueKalender();
+
+  const zugang = ladeZugang();
+  if (!zugang || shaNachDatum.size === 0) {
+    return;
+  }
+  const nummer = ++ladeNummer;
+  try {
+    await ladeMonat(zugang);
+    if (nummer === ladeNummer) {
+      baueKalender();
+    }
+  } catch (fehler) {
+    if (nummer === ladeNummer) {
+      zeigeMeldung(el.meldung, fehler.message, 'schlecht');
+    }
+  }
+}
+
+// ---------- Fenster mit den Details eines Tages ----------
+
+function zeile(titel, wert) {
+  const block = neu('div', 'tag-angabe');
+  block.append(neu('span', 'tag-angabe-titel', titel), neu('span', 'tag-angabe-wert', wert));
+  return block;
+}
+
+function oeffneFenster(datum) {
+  el.fensterTitel.textContent = datumMitWochentag(datum);
+  const teile = [];
+
+  if (!shaNachDatum.has(datum)) {
+    teile.push(neu('p', 'hinweis', 'Für diesen Tag gibt es noch keinen Eintrag.'));
+    el.fensterBearbeiten.textContent = 'Eintrag schreiben';
+  } else {
+    const geladen = eintraege.get(datum);
+    if (!geladen) {
+      teile.push(neu('p', 'hinweis', 'Wird noch geladen … bitte gleich noch einmal antippen.'));
+    } else {
+      const eintrag = geladen.eintrag;
+      if (eintrag.auftragsart) {
+        const abzeichen = neu('span', 'abzeichen tag-art', eintrag.auftragsart);
+        const farbe = farbeVon(eintrag.auftragsart);
+        if (farbe) {
+          abzeichen.style.setProperty('--tagfarbe', farbe);
+        }
+        teile.push(abzeichen);
+      }
+      if (eintrag.tagestyp) {
+        teile.push(neu('span', 'abzeichen abzeichen-zeit', eintrag.tagestyp));
+      }
+      const angaben = neu('div', 'tag-angaben');
+      if (eintrag.ankunftBuero) {
+        angaben.append(zeile('Ankunft im Büro', eintrag.ankunftBuero + ' Uhr'));
+      }
+      const ort = [eintrag.strasse, eintrag.stadtteil].filter(Boolean).join(', ');
+      if (ort) {
+        angaben.append(zeile('Ort', ort));
+      }
+      if (angaben.childElementCount > 0) {
+        teile.push(angaben);
+      }
+      for (const frage of FRAGEN) {
+        const antwort = eintrag[frage.schluessel];
+        teile.push(neu('h4', 'eintrag-frage', KURZTITEL[frage.schluessel]));
+        teile.push(neu('p', antwort ? 'eintrag-text' : 'eintrag-text hinweis', antwort || '(leer)'));
+      }
+    }
+    el.fensterBearbeiten.textContent = 'Bearbeiten';
+  }
+
+  el.fensterInhalt.replaceChildren(...teile);
+  el.fensterBearbeiten.onclick = () => {
+    el.fenster.close();
+    oeffneTag(datum);
+  };
+  el.fenster.showModal();
+}
+
+// ---------- Start ----------
+
 function istVerlaufSichtbar() {
   return location.hash === '#verlauf';
 }
 
 export function initVerlauf() {
-  el.liste = document.getElementById('verlauf-liste');
+  el.raster = document.getElementById('kalender-raster');
+  el.monatTitel = document.getElementById('kalender-monat');
+  el.legende = document.getElementById('kalender-legende');
+  el.anzahl = document.getElementById('kalender-anzahl');
   el.meldung = document.getElementById('verlauf-meldung');
   el.knopf = document.getElementById('knopf-verlauf-laden');
+  el.fenster = document.getElementById('tag-fenster');
+  el.fensterTitel = document.getElementById('tag-fenster-titel');
+  el.fensterInhalt = document.getElementById('tag-fenster-inhalt');
+  el.fensterBearbeiten = document.getElementById('tag-fenster-bearbeiten');
+
+  const jetzt = new Date();
+  jahr = jetzt.getFullYear();
+  monat = jetzt.getMonth();
 
   el.knopf.addEventListener('click', ladeVerlauf);
+  document.getElementById('kalender-zurueck').addEventListener('click', () => wechsleMonat(-1));
+  document.getElementById('kalender-vor').addEventListener('click', () => wechsleMonat(1));
+  document.getElementById('kalender-heute').addEventListener('click', () => wechsleMonat(0));
+  document.getElementById('tag-fenster-schliessen').addEventListener('click', () => el.fenster.close());
+  // Tippen auf den dunklen Rand schließt das Fenster
+  el.fenster.addEventListener('click', (ereignis) => {
+    if (ereignis.target === el.fenster) {
+      el.fenster.close();
+    }
+  });
 
   // Bei jedem Öffnen der Seite frisch laden – so sind neue Einträge sofort da.
   window.addEventListener('hashchange', () => {
     if (istVerlaufSichtbar()) {
       ladeVerlauf();
+    } else if (el.fenster.open) {
+      el.fenster.close();
     }
   });
   if (istVerlaufSichtbar()) {

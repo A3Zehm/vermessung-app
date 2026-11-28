@@ -1,9 +1,11 @@
 // tagebuch.js – wandelt einen Tagesabschluss in Markdown um und zurück.
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
-//   { datum: "2026-11-27", ankunftBuero: "16:45",
+//   { datum: "2026-11-27", auftragsart: "Lageplan", ankunftBuero: "07:15",
+//     strasse: "Musterweg", stadtteil: "Altona",
 //     gemacht: "…", gelernt: "…", morgen: "…" }
-// ankunftBuero ist freiwillig ("" = nicht angegeben).
+// auftragsart, ankunftBuero, strasse und stadtteil sind freiwillig ("" = nicht angegeben).
+// Datenschutz: Straße ohne Hausnummer, keine Namen.
 // Ältere Einträge haben stattdessen einen tagestyp ("Außendienst"/"Innendienst").
 // Er wird beim Lesen übernommen und beim Speichern wieder mitgeschrieben,
 // damit beim Bearbeiten alter Einträge nichts verloren geht.
@@ -20,6 +22,35 @@ export const FRAGEN = [
 
 // Nur noch für ältere Einträge (siehe oben)
 export const TAGESTYPEN = ['Außendienst', 'Innendienst'];
+
+// Auftragsarten zum Auswählen, jede mit eigener Farbe (für den Kalender im Verlauf).
+// Reihenfolge wie im Konzept; dazu Tage ohne Messung.
+export const AUFTRAGSARTEN = [
+  { name: 'Lageplan', farbe: '#2bb3a3' },
+  { name: 'Grenzherstellung', farbe: '#e5534b' },
+  { name: 'Teilung', farbe: '#e3893f' },
+  { name: 'Gebäudeeinmessung', farbe: '#5b8def' },
+  { name: 'Grobabsteckung', farbe: '#a371f7' },
+  { name: 'Feinabsteckung', farbe: '#d16ac6' },
+  { name: 'Grenzanzeige', farbe: '#e3b341' },
+  { name: 'Nivellement', farbe: '#57ab5a' },
+  { name: 'Digital-Nivellement', farbe: '#8ddb8c' },
+  { name: 'Innendienst (nur Büro)', farbe: '#8fa8ae' },
+  { name: 'Berufsschule', farbe: '#c69026' },
+  { name: 'Frei / Urlaub / krank', farbe: '#545d68' },
+  { name: 'Sonstiges', farbe: '#b0b8c0' },
+];
+
+// Farbe einer Auftragsart (unbekannte oder leere: null)
+export function farbeVon(auftragsart) {
+  const art = AUFTRAGSARTEN.find((eintrag) => eintrag.name === auftragsart);
+  return art ? art.farbe : null;
+}
+
+// Freitext für den Dateikopf: eine Zeile, nicht zu lang
+export function einzeilig(text, laenge = 80) {
+  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, laenge);
+}
 
 // ---------- Uhrzeit ----------
 
@@ -104,8 +135,17 @@ function aufraeumen(text) {
 export function erzeugeMarkdown(eintrag) {
   const zeilen = ['---', 'datum: ' + eintrag.datum];
   // Freiwillige Angaben nur schreiben, wenn sie da und gültig sind
+  if (einzeilig(eintrag.auftragsart)) {
+    zeilen.push('auftragsart: ' + einzeilig(eintrag.auftragsart));
+  }
   if (istGueltigeUhrzeit(eintrag.ankunftBuero)) {
     zeilen.push('ankunft_buero: ' + eintrag.ankunftBuero);
+  }
+  if (einzeilig(eintrag.strasse)) {
+    zeilen.push('strasse: ' + einzeilig(eintrag.strasse));
+  }
+  if (einzeilig(eintrag.stadtteil)) {
+    zeilen.push('stadtteil: ' + einzeilig(eintrag.stadtteil));
   }
   if (TAGESTYPEN.includes(eintrag.tagestyp)) {
     zeilen.push('tagestyp: ' + eintrag.tagestyp);
@@ -128,7 +168,10 @@ function ohneAnfuehrungszeichen(wert) {
 // Markdown-Text aus der Datei → Tagesabschluss
 // Ist die Datei anders aufgebaut als erwartet, bleiben die Felder einfach leer.
 export function leseMarkdown(text) {
-  const eintrag = { datum: '', ankunftBuero: '', tagestyp: '', gemacht: '', gelernt: '', morgen: '' };
+  const eintrag = {
+    datum: '', auftragsart: '', ankunftBuero: '', strasse: '', stadtteil: '', tagestyp: '',
+    gemacht: '', gelernt: '', morgen: '',
+  };
   let inhalt = String(text || '').replace(/\r\n?/g, '\n');
 
   // 1. Kopf (Frontmatter) zwischen den beiden "---"-Zeilen lesen
@@ -148,6 +191,15 @@ export function leseMarkdown(text) {
       }
       if (teil[1] === 'tagestyp') {
         eintrag.tagestyp = wert;
+      }
+      if (teil[1] === 'auftragsart') {
+        eintrag.auftragsart = einzeilig(wert);
+      }
+      if (teil[1] === 'strasse') {
+        eintrag.strasse = einzeilig(wert);
+      }
+      if (teil[1] === 'stadtteil') {
+        eintrag.stadtteil = einzeilig(wert);
       }
     }
     inhalt = inhalt.slice(kopf[0].length);

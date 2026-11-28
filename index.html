@@ -36,9 +36,9 @@
   </header>
 
   <main class="inhalt">
-    <!-- Seite 1: Tagebuch (Tagesabschluss). Adresse bleibt #heute, damit alte Links weiter gehen. -->
+    <!-- Seite 1: Tagebuch. Adresse bleibt #heute, damit alte Links gehen. -->
     <section id="seite-heute" class="seite" aria-labelledby="titel-heute">
-      <h2 id="titel-heute">Tagesabschluss</h2>
+      <h2 id="titel-heute">Tagebuch</h2>
 
       <form id="tagesabschluss-formular" class="formular" novalidate>
         <!-- fieldset: lässt sich als Ganzes sperren, während die App mit GitHub spricht -->
@@ -48,12 +48,29 @@
             <input id="feld-datum" name="datum" type="date">
             <p id="eintrag-status" class="hinweis klein" aria-live="polite"></p>
 
-            <label for="feld-ankunft">Ankunft im Büro</label>
+            <label for="feld-auftragsart">Auftragsart</label>
+            <!-- Wird von heute.js mit allen Auftragsarten gefüllt -->
+            <select id="feld-auftragsart" name="auftragsart">
+              <option value="">– keine Angabe –</option>
+            </select>
+
+            <label for="feld-ankunft">Ankunft im Büro (morgens)</label>
             <div class="zeitzeile">
               <input id="feld-ankunft" name="ankunft" type="time">
               <button type="button" id="knopf-jetzt" class="knopf knopf-zweit">Jetzt</button>
             </div>
             <p class="hinweis klein">Freiwillig – leer lassen, wenn du nicht ins Büro kommst.</p>
+
+            <div class="ortzeile">
+              <div>
+                <label for="feld-strasse">Straße</label>
+                <input id="feld-strasse" name="strasse" type="text" maxlength="80" autocomplete="off" placeholder="ohne Hausnummer">
+              </div>
+              <div>
+                <label for="feld-stadtteil">Stadtteil</label>
+                <input id="feld-stadtteil" name="stadtteil" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Altona">
+              </div>
+            </div>
           </div>
 
           <div class="karte">
@@ -67,22 +84,46 @@
             <textarea id="feld-morgen" name="morgen" rows="3" placeholder="Ein Satz reicht"></textarea>
           </div>
 
-          <button type="submit" class="knopf knopf-breit">Tagesabschluss speichern</button>
+          <button type="submit" class="knopf knopf-breit">Tagebuch speichern</button>
         </fieldset>
 
         <p id="heute-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
       </form>
     </section>
 
-    <!-- Seite 2: Verlauf (letzte Einträge) -->
+    <!-- Seite 2: Verlauf als Monatskalender. verlauf.js füllt ihn. -->
     <section id="seite-verlauf" class="seite" aria-labelledby="titel-verlauf" hidden>
       <div class="titelzeile">
         <h2 id="titel-verlauf">Verlauf</h2>
         <button type="button" id="knopf-verlauf-laden" class="knopf knopf-zweit knopf-klein">Aktualisieren</button>
       </div>
       <p id="verlauf-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
-      <!-- Hier setzt verlauf.js die Karten der letzten 7 Tage ein -->
-      <div id="verlauf-liste" class="verlauf-liste"></div>
+
+      <div class="karte kalender">
+        <div class="kalender-kopf">
+          <button type="button" id="kalender-zurueck" class="knopf knopf-zweit knopf-klein kalender-pfeil" aria-label="Vorheriger Monat">‹</button>
+          <h3 id="kalender-monat" class="kalender-monat" aria-live="polite"></h3>
+          <button type="button" id="kalender-vor" class="knopf knopf-zweit knopf-klein kalender-pfeil" aria-label="Nächster Monat">›</button>
+        </div>
+        <div id="kalender-raster" class="kalender-raster"></div>
+        <div class="kalender-fuss">
+          <p id="kalender-anzahl" class="hinweis klein"></p>
+          <button type="button" id="kalender-heute" class="knopf knopf-zweit knopf-klein">Heute</button>
+        </div>
+        <div id="kalender-legende" class="kalender-legende"></div>
+      </div>
+
+      <!-- Fenster mit allen Angaben eines Tages (öffnet sich beim Antippen) -->
+      <dialog id="tag-fenster" class="tag-fenster" aria-labelledby="tag-fenster-titel">
+        <div class="tag-fenster-kopf">
+          <h3 id="tag-fenster-titel"></h3>
+          <button type="button" id="tag-fenster-schliessen" class="tag-fenster-x" aria-label="Schließen">✕</button>
+        </div>
+        <div id="tag-fenster-inhalt"></div>
+        <div class="knopfreihe">
+          <button type="button" id="tag-fenster-bearbeiten" class="knopf">Bearbeiten</button>
+        </div>
+      </dialog>
     </section>
 
     <!-- Seite 3: Notizen (eine Liste, neueste oben). notizen.js füllt sie. -->

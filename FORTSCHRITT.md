@@ -116,6 +116,17 @@ Handy.
       Eingearbeitet, Speichern, neuer Bereich + Seite, HTML im Namen nur als
       Text, Handy- und PC-Ansicht). Hochgeladen (v7 live).
 
+- [x] Schritt 11 – Tagebuch-Felder und Kalender (28.11.2026): Überschrift
+      „Tagebuch“; neue freiwillige Felder Auftragsart (Auswahl mit Farben),
+      Ankunft im Büro (morgens), Straße (ohne Hausnummer), Stadtteil.
+      Verlauf ist jetzt ein Monatskalender (Tage farbig nach Auftragsart,
+      Legende, Monat vor/zurück, „Heute“); Tag antippen öffnet ein Fenster
+      mit allen Angaben und „Bearbeiten“ bzw. „Eintrag schreiben“. Lädt nur
+      die Einträge des angezeigten Monats. Schreibhilfe im Wissen entfernt.
+      Service Worker → `v9`. Getestet mit nachgespielten Antworten (Speichern
+      mit neuen Feldern, alter Eintrag mit Tagestyp, HTML im Text nur als
+      Text, Monatswechsel, leerer Tag, Handy und PC). **Noch nicht hochgeladen.**
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm
@@ -147,7 +158,8 @@ Handy.
 - Serie (Streak) und Punkte
 - Optionale Felder: Was lief nicht gut, Fun Fact, Stimmung 1–5
 - Eingang / Schnellerfassung mit Foto
-- Auftragsart beim Tagesabschluss antippen
+- ~~Auftragsart beim Tagesabschluss antippen~~ (fertig, Schritt 11)
+- Mehrere Auftragsarten an einem Tag (im Moment nur eine Auswahl)
 - Karte (Phase 3): Orte als Pins auf Straßenebene (Straßenmitte oder auf ca.
   100 m gerundete Koordinate), farbig nach Auftragsart – nie hausgenau.
   Später evtl. besuchte Straßen farbig einfärben (Straßenverläufe aus OSM).

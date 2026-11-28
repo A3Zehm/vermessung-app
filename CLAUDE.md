@@ -123,7 +123,8 @@ Deshalb:
 - **Handy-Ansicht** (später wieder im Fokus): große Tipp-Flächen (mind. 48 px),
   Schriftgröße in Eingabefeldern mind. 16 px, eine Spalte.
 - **Dark Mode** als Standard, Farbwelt **Petrol/Türkis** (Farben stehen oben in
-  `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf · Notizen · Wissen · Mehr.
+  `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf (Monatskalender, Tag antippen → Fenster
+  mit allen Angaben) · Notizen · Wissen · Mehr.
 - Alle Pfade **relativ** (`./…`), weil die App unter `/vermessung-app/` läuft.
 - Datum immer in **lokaler Zeit** bilden, nicht mit `toISOString()` (UTC).
 - **Service Worker (`sw.js`):** Neue App-Dateien in `APP_DATEIEN` eintragen und
@@ -142,7 +143,10 @@ Datei schon, wird sie aktualisiert (mit ihrer `sha`), nie doppelt angelegt.
 ```markdown
 ---
 datum: 2026-01-15
-ankunft_buero: 16:45
+auftragsart: Lageplan
+ankunft_buero: 07:15
+strasse: Musterweg
+stadtteil: Altona
 ---
 
 # Tagesabschluss 15.01.2026
@@ -160,8 +164,12 @@ ankunft_buero: 16:45
 …
 ```
 
-- `ankunft_buero` (Ankunft im Büro, `SS:MM`) ist freiwillig; fehlt die Angabe,
-  fehlt die Zeile.
+- `auftragsart`, `ankunft_buero` (Ankunft im Büro morgens, `SS:MM`), `strasse`
+  (ohne Hausnummer) und `stadtteil` sind freiwillig; fehlt die Angabe, fehlt die
+  Zeile. Die Auftragsarten und ihre **Farben** (für den Kalender im Verlauf)
+  stehen in `AUFTRAGSARTEN` in `js/tagebuch.js`.
+- Im Reiter heißt es „Tagebuch“; in der Datei bleiben `# Tagesabschluss …` und
+  die Commit-Nachrichten wie bisher (damit alte und neue Dateien gleich sind).
 - Ältere Einträge haben stattdessen `tagestyp: Außendienst`/`Innendienst`. Die App
   zeigt ihn weiter an und schreibt ihn beim Bearbeiten wieder mit.
 - Text in UTF-8 (Umlaute!), Zeilenenden `\n`.
