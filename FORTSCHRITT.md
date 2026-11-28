@@ -92,8 +92,12 @@ Handy.
 
 - Projektordner später von `vermessung-daten` in `vermessung-app` umbenennen
   (bei geschlossenem Claude), damit er nicht mit dem Daten-Repo verwechselt wird.
-- Gibt es weitere eigene Apps unter `a3zehm.github.io`? Sie teilen sich den
-  Browser-Speicher mit dieser App – dort keine fremden Skripte einbinden.
+- ~~Gibt es weitere eigene Apps unter `a3zehm.github.io`?~~ Ja: das
+  Ausbildungs-Tagebuch (`/Tagebuch-/`). Regeln dazu stehen jetzt in `CLAUDE.md`
+  (eigene Speicher-Schlüssel, keine fremden Skripte, Import nur per Backup-Datei).
+- Almanach-Aufbau geändert (28.11.2026): Bäume `aussendienst`/`innendienst` statt
+  `auftragsarten`, Abschnitt „Besondere Fälle“. Der Reiter „Wissen“ muss daran
+  angepasst werden (siehe Zielbild in `CLAUDE.md`).
 
 ## Ideen für später
 

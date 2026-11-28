@@ -11,6 +11,21 @@ dem Fachwissen gesammelt und jeder Arbeitstag kurz dokumentiert wird
 (Tagesabschluss mit drei Pflichtfeldern). Das Gesamtkonzept steht in `KONZEPT.md`
 (nur lokal, wird nie committet).
 
+**Kernidee „So wächst das Wissen“:** Tagsüber eine Schnellnotiz auf der Startseite →
+abends einer Almanach-Seite zuordnen → dort steht sie **oben** bei den neuen Notizen →
+der Nutzer arbeitet sie **selbst** an der richtigen Stelle der Seite ein → die Notiz
+verschwindet oben. Claude sortiert oder schreibt keine Inhalte automatisch um.
+
+**Aufbau des Almanachs** (Reiter „Wissen“):
+
+- **Außendienst** und **Innendienst** sind zwei getrennte Bäume, in beiden je eine
+  Seite pro Auftragsart (GH, T, AM, TOP, GAB, FAB).
+- **Allgemeines:** Berufs- und Büro-Wissen ohne Bezug zu einem Auftrag.
+- **Glossar:** Fachbegriffe (evtl. später mit Unterordnern).
+- Jede Seite hat freie Zwischenüberschriften und ganz unten **„Besondere Fälle“**
+  („Was tun, wenn …“). Checklisten zum Abhaken sind geplant.
+- Berufsschul-Unterlagen werden **nicht** importiert (vielleicht später).
+
 ## Wer hier mitarbeitet
 
 Der Auftraggeber kann **nicht programmieren**. Deshalb:
@@ -21,6 +36,14 @@ Der Auftraggeber kann **nicht programmieren**. Deshalb:
   sagen, wie man es testet (erst lokal am PC, später am Handy über GitHub Pages).
 - Jeden funktionierenden Stand mit einem Git-Commit sichern und `FORTSCHRITT.md`
   aktualisieren.
+- Entscheidet oder erklärt der Auftraggeber im Gespräch etwas Neues (Funktion,
+  Reihenfolge, Felder), **`KONZEPT.md` gleich mit anpassen**, ohne extra zu fragen,
+  und kurz sagen, was geändert wurde.
+- Das Handy ist ein **iPhone** (Safari / Homescreen-App). Daraus folgt:
+  - `focus()` öffnet die Tastatur nur, wenn es direkt im Tipp-Ereignis läuft.
+  - Die Homescreen-App hat einen **eigenen Speicher**, getrennt von Safari: Der
+    Token muss in der installierten App eingegeben werden.
+  - Eine neue Version erscheint oft erst beim zweiten Öffnen der App.
 
 ## Architektur
 
@@ -35,6 +58,19 @@ Der Auftraggeber kann **nicht programmieren**. Deshalb:
 
 > Hinweis: Der lokale Projektordner heißt (noch) `vermessung-daten`, enthält aber
 > den App-Code für `vermessung-app`. Nicht verwechseln!
+
+**Nachbar-App auf derselben Adresse:** Unter `https://a3zehm.github.io/Tagebuch-/`
+läuft die ältere eigene App „Ausbildungs-Tagebuch“ (Daten nur im localStorage des
+Handys). Beide Apps teilen sich den Browser-Speicher von `a3zehm.github.io`.
+Deshalb:
+
+- Eigene localStorage-Schlüssel immer mit Vorsatz `vermessung-app.` (z. B.
+  `vermessung-app.token`); Schlüssel der anderen App (`ausbildungstagebuch…`) nie
+  lesen, ändern oder löschen.
+- In **keiner** der beiden Apps fremde Skripte einbinden – jedes Skript auf dieser
+  Adresse könnte den Token lesen.
+- Ihre Inhalte werden später **über eine Backup-Datei** importiert (Tipps →
+  Schnellnotizen), nicht über den gemeinsamen Speicher.
 
 ## Sicherheitsregeln (nicht verhandelbar)
 
@@ -121,8 +157,16 @@ ankunft_buero: 16:45
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
 
-Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Bereich
-`auftragsarten` oder `allgemeines`, Name nur `a-z`, `0-9`, `-` (z. B. `gh.md`).
+Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Name nur
+`a-z`, `0-9`, `-` (z. B. `gh.md`).
+
+> **Zielbild (entschieden am 28.11.2026), Code noch anpassen:** Bereiche
+> `aussendienst`, `innendienst` (je eine Seite pro Auftragsart, z. B.
+> `wissen/aussendienst/top.md`) und `allgemeines`. Die Abschnitte „Außendienst“
+> und „Innendienst“ innerhalb einer Seite entfallen dann; neu ist „Besondere Fälle“
+> als letzter Abschnitt. Wo die neu zugeordneten Notizen gespeichert werden (in der
+> Seite oder in einem eigenen Ordner), ist noch offen. Der folgende Abschnitt
+> beschreibt den **bisherigen** Stand (`auftragsarten`/`allgemeines`).
 
 ```markdown
 ---
@@ -171,4 +215,16 @@ Module und Service Worker einen Server brauchen.)
 - `CLAUDE.md` – diese Regeln
 - `FORTSCHRITT.md` – was fertig ist, nächster Schritt, offene Fragen
   (öffentlich, also ebenfalls ohne private Angaben)
-- `KONZEPT.md` – Gesamtkonzept (nur lokal)
+- `KONZEPT.md` – Gesamtkonzept (nur lokal). Eine Sicherungskopie
+  `KONZEPT.backup.md` wird ebenfalls von Git ignoriert.
+
+## Andere Systeme des Nutzers
+
+Es gibt weitere eigene Ordner des Nutzers (das Ausbildungs-Tagebuch und ein
+„Second Brain“ für Ausbildung und Schule). Für dieses Projekt gilt:
+
+- **Nur lesen und nur mit Erlaubnis** des Auftraggebers; dort nie etwas ändern.
+- Nur übernehmen, was zur **Arbeit** passt – keine Schulunterlagen.
+- Was daraus kommt, landet höchstens in `KONZEPT.md` (lokal), nie in öffentlichen
+  Dateien. Auch dort: **keine Namen oder persönlichen Angaben von Kollegen** und
+  kein Name des Arbeitgebers.
