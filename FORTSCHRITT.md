@@ -68,8 +68,10 @@ Handy.
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm
       hinzugefügt (28.11.2026)
 - [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
-- [ ] Nächste Bau-Sitzung laut Konzept: Serie (Streak) im Tagesabschluss,
-      danach Eingang/Schnellerfassung
+- [ ] Neue Reihenfolge (28.11.2026, Wissen vorgezogen):
+      A Reiter „Wissen“ (Almanach-Seiten je Auftragsart, ansehen/bearbeiten),
+      B Glossar, C Schnellerfassung, D Einsortieren der Tagesnotizen,
+      danach Serie (Streak) und Backup
 
 ## Offene Fragen
 
