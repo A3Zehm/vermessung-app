@@ -85,7 +85,90 @@
       <div id="verlauf-liste" class="verlauf-liste"></div>
     </section>
 
-    <!-- Seite 3: Mehr (Einstellungen) -->
+    <!-- Seite 3: Wissen (Almanach). wissen.js wechselt zwischen Übersicht und einzelner Seite. -->
+    <section id="seite-wissen" class="seite" aria-labelledby="titel-wissen" hidden>
+      <!-- Ansicht 1: Übersicht aller Wissensseiten -->
+      <div id="wissen-uebersicht">
+        <div class="titelzeile">
+          <h2 id="titel-wissen">Wissen</h2>
+          <button type="button" id="knopf-wissen-neu" class="knopf knopf-zweit knopf-klein">+ Neue Seite</button>
+        </div>
+
+        <form id="wissen-neu-formular" class="karte formular" novalidate hidden>
+          <fieldset id="wissen-neu-bereich" class="ohne-rahmen">
+            <label for="neu-ordner">Bereich</label>
+            <select id="neu-ordner">
+              <option value="auftragsarten">Auftragsart</option>
+              <option value="allgemeines">Allgemeines</option>
+            </select>
+
+            <div id="neu-kuerzel-gruppe">
+              <label for="neu-kuerzel">Kürzel</label>
+              <input id="neu-kuerzel" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="z. B. GH">
+            </div>
+
+            <label for="neu-titel">Titel</label>
+            <input id="neu-titel" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Grenzherstellung">
+
+            <div class="knopfreihe">
+              <button type="submit" class="knopf">Anlegen</button>
+              <button type="button" id="knopf-neu-abbrechen" class="knopf knopf-zweit">Abbrechen</button>
+            </div>
+          </fieldset>
+          <p id="wissen-neu-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+        </form>
+
+        <p id="wissen-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+        <!-- Hier setzt wissen.js die Listen der Bereiche ein -->
+        <div id="wissen-liste"></div>
+      </div>
+
+      <!-- Ansicht 2: eine einzelne Wissensseite -->
+      <div id="wissen-seite" hidden>
+        <a class="zurueck" href="#wissen">← Wissen</a>
+        <div class="titelzeile">
+          <h2 id="wissen-seite-titel"></h2>
+          <button type="button" id="knopf-seite-bearbeiten" class="knopf knopf-zweit knopf-klein">Bearbeiten</button>
+        </div>
+        <p id="wissen-seite-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+        <!-- Hier setzt wissen.js den Inhalt der Seite ein (nur als Text) -->
+        <article id="wissen-seite-inhalt" class="karte wissen-text"></article>
+
+        <form id="wissen-bearbeiten-formular" class="karte formular" novalidate hidden>
+          <fieldset id="wissen-bearbeiten-bereich" class="ohne-rahmen">
+            <div id="bearb-kuerzel-gruppe">
+              <label for="bearb-kuerzel">Kürzel</label>
+              <input id="bearb-kuerzel" type="text" maxlength="10" autocomplete="off" autocapitalize="characters">
+            </div>
+
+            <label for="bearb-titel">Titel</label>
+            <input id="bearb-titel" type="text" maxlength="80" autocomplete="off">
+
+            <label for="bearb-inhalt">Inhalt</label>
+            <textarea id="bearb-inhalt" rows="12"></textarea>
+
+            <details class="aufklapper schreibhilfe">
+              <summary>Schreibhilfe</summary>
+              <ul>
+                <li><b>## Überschrift</b> – neuer Abschnitt</li>
+                <li><b>### Überschrift</b> – kleinerer Unterabschnitt</li>
+                <li><b>- Text</b> – Aufzählungspunkt</li>
+                <li><b>&nbsp;&nbsp;- Text</b> – mit 2 Leerzeichen davor: eine Ebene tiefer</li>
+                <li>Leere Zeile – neuer Absatz</li>
+              </ul>
+            </details>
+
+            <div class="knopfreihe">
+              <button type="submit" class="knopf">Speichern</button>
+              <button type="button" id="knopf-bearbeiten-abbrechen" class="knopf knopf-zweit">Abbrechen</button>
+            </div>
+          </fieldset>
+          <p id="wissen-bearbeiten-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Seite 4: Mehr (Einstellungen) -->
     <section id="seite-mehr" class="seite" aria-labelledby="titel-mehr" hidden>
       <h2 id="titel-mehr">Einstellungen</h2>
 
@@ -152,6 +235,12 @@
         <path d="M5 6h14M5 12h14M5 18h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
       <span>Verlauf</span>
+    </a>
+    <a class="reiter" href="#wissen" data-reiter="wissen">
+      <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5v-13ZM13 4h5.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H13V4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span>Wissen</span>
     </a>
     <a class="reiter" href="#mehr" data-reiter="mehr">
       <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">

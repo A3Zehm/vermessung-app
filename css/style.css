@@ -324,6 +324,124 @@ textarea {
   margin-top: 14px;
 }
 
+/* ---------- Wissen (Almanach) ---------- */
+.wissen-bereich-titel {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.wissen-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wissen-liste li + li {
+  border-top: 1px solid var(--flaeche-hell);
+}
+
+/* Ganze Zeile antippbar, mindestens 48 px hoch */
+.wissen-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 2px;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wissen-link::after {
+  content: "›";
+  margin-left: auto;
+  color: var(--text-leise);
+  font-size: 1.4rem;
+}
+
+.wissen-link .abzeichen {
+  min-width: 52px;
+  text-align: center;
+}
+
+.zurueck {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  color: var(--akzent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wissen-text {
+  overflow-wrap: anywhere;
+}
+
+.wissen-text .wissen-abschnitt {
+  margin: 22px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--flaeche-hell);
+  color: var(--akzent);
+  font-size: 1.05rem;
+}
+
+.wissen-text .wissen-abschnitt:first-child {
+  margin-top: 0;
+}
+
+.wissen-text .wissen-unterabschnitt {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+
+.wissen-text .wissen-absatz {
+  margin: 0 0 10px;
+  white-space: pre-wrap; /* Zeilenumbrüche aus der Datei beibehalten */
+}
+
+/* Aufzählungspunkte mit Einrückung je Ebene */
+.wissen-text .wissen-punkt {
+  position: relative;
+  margin: 0 0 4px;
+  padding-left: 18px;
+}
+
+.wissen-text .wissen-punkt::before {
+  content: "•";
+  position: absolute;
+  left: 4px;
+  color: var(--akzent);
+}
+
+.wissen-text .ebene-1 { margin-left: 18px; }
+.wissen-text .ebene-2 { margin-left: 36px; }
+.wissen-text .ebene-3 { margin-left: 54px; }
+
+.wissen-text .ebene-1::before,
+.wissen-text .ebene-2::before,
+.wissen-text .ebene-3::before {
+  content: "◦";
+}
+
+#bearb-inhalt {
+  min-height: 240px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.schreibhilfe {
+  margin-top: 10px;
+}
+
+.schreibhilfe ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
 /* ---------- Reiterleiste unten ---------- */
 .reiterleiste {
   position: fixed;

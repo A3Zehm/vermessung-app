@@ -61,7 +61,18 @@ Handy.
       ihren `tagestyp` (Anzeige + beim Bearbeiten mitgeschrieben).
       Service Worker → `v2`. Getestet mit nachgespielten GitHub-Antworten
       (anlegen, alten Eintrag bearbeiten, Verlauf, Handy-Ansicht).
-      Noch nicht hochgeladen.
+      Hochgeladen.
+- [x] Schritt 8 (A) – Reiter „Wissen“ (28.11.2026): `js/wissen.js` (Übersicht nach
+      Bereichen, Seite ansehen, bearbeiten, neue Seite anlegen),
+      `js/wissen-daten.js` (Dateiformat, Pfade, sichere Zerlegung für die
+      Anzeige), `ladeDateibaum` in `github.js` (lädt nur geänderte Seiten neu).
+      Adressen `#wissen` und `#wissen/<bereich>/<name>` (Zurück-Knopf klappt).
+      Schutz vor Überschreiben und vor Verlassen mit ungespeicherten Änderungen.
+      Service Worker → `v3`. Getestet mit nachgespielten GitHub-Antworten
+      (Liste, Anzeige, eingeschleuster HTML-Code nur als Text, Bearbeiten,
+      Konflikt, neue Seite, doppelte Seite, ungültige Adresse, Handy-Ansicht).
+      Startinhalt aus dem eigenen Glossar-Entwurf liegt vorbereitet bereit
+      (kommt ins private Daten-Repo, nicht hierher).
 
 ## Als Nächstes
 
@@ -69,8 +80,7 @@ Handy.
       hinzugefügt (28.11.2026)
 - [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
 - [ ] Neue Reihenfolge (28.11.2026, Wissen vorgezogen):
-      A Reiter „Wissen“ (Almanach-Seiten je Auftragsart, ansehen/bearbeiten),
-      B Glossar, C Schnellerfassung, D Einsortieren der Tagesnotizen,
+      ~~A Reiter „Wissen“~~ (fertig), B Glossar, C Schnellerfassung, D Einsortieren der Tagesnotizen,
       danach Serie (Streak) und Backup
 
 ## Offene Fragen

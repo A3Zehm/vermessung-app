@@ -10,15 +10,18 @@
 import { initEinstellungen, istEingerichtet } from './einstellungen.js';
 import { initHeute } from './heute.js';
 import { initVerlauf } from './verlauf.js';
+import { initWissen } from './wissen.js';
 
-// Die drei Seiten der App (Namen wie in index.html: "seite-heute" usw.)
-const SEITEN = ['heute', 'verlauf', 'mehr'];
+// Die Seiten der App (Namen wie in index.html: "seite-heute" usw.)
+const SEITEN = ['heute', 'verlauf', 'wissen', 'mehr'];
 const STANDARD_SEITE = 'heute';
 
-// Zeigt die Seite, die gerade in der Adresse steht (#heute, #verlauf, #mehr).
+// Zeigt die Seite, die gerade in der Adresse steht (#heute, #verlauf, #wissen, #mehr).
+// Unterseiten wie "#wissen/auftragsarten/gh" gehören zur Seite „wissen“.
 function zeigeAktuelleSeite() {
-  // location.hash ist z. B. "#verlauf" – das "#" schneiden wir ab.
-  let name = location.hash.slice(1);
+  // location.hash ist z. B. "#verlauf" – das "#" schneiden wir ab,
+  // und von "wissen/auftragsarten/gh" zählt nur der erste Teil.
+  let name = location.hash.slice(1).split('/')[0];
 
   // Unbekannte oder leere Marke? Dann die Startseite zeigen.
   if (!SEITEN.includes(name)) {
@@ -73,6 +76,7 @@ zeigeHeutigesDatum();
 initEinstellungen();
 initHeute();
 initVerlauf();
+initWissen();
 
 // Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.
 if (!istEingerichtet() && location.hash === '') {

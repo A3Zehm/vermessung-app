@@ -143,6 +143,13 @@ export async function speichereDatei(zugang, pfad, text, nachricht, sha) {
 // Liefert die Pfade ALLER Dateien im Repository mit einer einzigen Anfrage,
 // z. B. ["README.md", "tagebuch/2026/11/2026-11-27.md", …].
 export async function ladeDateiliste(zugang) {
+  return (await ladeDateibaum(zugang)).map((datei) => datei.pfad);
+}
+
+// Wie ladeDateiliste, aber mit der Kennung (sha) jeder Datei:
+// [{ pfad: "README.md", sha: "…" }, …]. Ändert sich eine Datei, ändert sich ihr sha –
+// so erkennt die App, welche Dateien sie neu laden muss.
+export async function ladeDateibaum(zugang) {
   // 1. Wie heißt der Hauptzweig (meistens "main")?
   const repo = await githubAnfrage(repoPfad(zugang), zugang);
   const zweig = encodeURIComponent(repo.default_branch);
@@ -157,7 +164,7 @@ export async function ladeDateiliste(zugang) {
     }
     throw fehler;
   }
-  return baum.tree.filter((teil) => teil.type === 'blob').map((teil) => teil.path);
+  return baum.tree.filter((teil) => teil.type === 'blob').map((teil) => ({ pfad: teil.path, sha: teil.sha }));
 }
 
 // ---------- Verbindungstest ----------

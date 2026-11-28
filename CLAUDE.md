@@ -121,6 +121,35 @@ ankunft_buero: 16:45
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
 
+Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Bereich
+`auftragsarten` oder `allgemeines`, Name nur `a-z`, `0-9`, `-` (z. B. `gh.md`).
+
+```markdown
+---
+titel: Grenzherstellung
+kuerzel: GH
+---
+
+# GH – Grenzherstellung
+
+## Worum geht es?
+
+## Außendienst
+
+## Innendienst
+
+## Worauf muss ich achten?
+
+## Neu einsortiert
+```
+
+- `kuerzel` nur bei Auftragsarten. Die `#`-Überschrift wird beim Speichern aus
+  Kürzel und Titel neu gebildet. Allgemeine Seiten starten mit `## Notizen`.
+- Anzeige nur über `zerlegeInhalt` (Überschriften `##`/`###`, Punkte `-` mit
+  Einrückung, Absätze) und `createElement`/`textContent`.
+- Commit-Nachricht: `Wissen: <Überschrift>` bzw. `… aktualisiert` bzw.
+  `Wissen: neue Seite <Überschrift>`.
+
 ## Lokal testen
 
 Am einfachsten: Doppelklick auf `app-starten.cmd`. Das startet den Server in
