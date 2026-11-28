@@ -94,7 +94,7 @@ Handy.
       Service Worker → `v5`. Getestet mit nachgespielten GitHub-Antworten
       (anlegen, leere Notiz, eingeschleuster HTML-Code nur als Text, Kopfzeilen-
       Trick im „von“-Feld abgefangen, Bearbeiten mit Konflikt, Löschen, Suche,
-      Handy-Ansicht mit 5 Reitern). **Noch nicht hochgeladen.**
+      Handy-Ansicht mit 5 Reitern). Hochgeladen (v5 live).
 
 ## Als Nächstes
 
