@@ -1,8 +1,12 @@
 // tagebuch.js – wandelt einen Tagesabschluss in Markdown um und zurück.
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
-//   { datum: "2026-11-27", tagestyp: "Außendienst",
+//   { datum: "2026-11-27", ankunftBuero: "16:45",
 //     gemacht: "…", gelernt: "…", morgen: "…" }
+// ankunftBuero ist freiwillig ("" = nicht angegeben).
+// Ältere Einträge haben stattdessen einen tagestyp ("Außendienst"/"Innendienst").
+// Er wird beim Lesen übernommen und beim Speichern wieder mitgeschrieben,
+// damit beim Bearbeiten alter Einträge nichts verloren geht.
 // In GitHub liegt er als Textdatei: tagebuch/2026/11/2026-11-27.md
 // Diese Datei hat einen Kopf (Frontmatter zwischen ---) und drei Abschnitte.
 
@@ -14,7 +18,15 @@ export const FRAGEN = [
   { schluessel: 'morgen', titel: 'Was ist morgen wichtig?' },
 ];
 
+// Nur noch für ältere Einträge (siehe oben)
 export const TAGESTYPEN = ['Außendienst', 'Innendienst'];
+
+// ---------- Uhrzeit ----------
+
+// Prüft, ob ein Text eine Uhrzeit im Format SS:MM ist (00:00 bis 23:59).
+export function istGueltigeUhrzeit(text) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(text);
+}
 
 // ---------- Datum ----------
 
@@ -90,15 +102,15 @@ function aufraeumen(text) {
 
 // Tagesabschluss → Markdown-Text für die Datei
 export function erzeugeMarkdown(eintrag) {
-  const zeilen = [
-    '---',
-    'datum: ' + eintrag.datum,
-    'tagestyp: ' + eintrag.tagestyp,
-    '---',
-    '',
-    '# Tagesabschluss ' + datumDeutsch(eintrag.datum),
-    '',
-  ];
+  const zeilen = ['---', 'datum: ' + eintrag.datum];
+  // Freiwillige Angaben nur schreiben, wenn sie da und gültig sind
+  if (istGueltigeUhrzeit(eintrag.ankunftBuero)) {
+    zeilen.push('ankunft_buero: ' + eintrag.ankunftBuero);
+  }
+  if (TAGESTYPEN.includes(eintrag.tagestyp)) {
+    zeilen.push('tagestyp: ' + eintrag.tagestyp);
+  }
+  zeilen.push('---', '', '# Tagesabschluss ' + datumDeutsch(eintrag.datum), '');
   for (const frage of FRAGEN) {
     zeilen.push('## ' + frage.titel, '', aufraeumen(eintrag[frage.schluessel]), '');
   }
@@ -116,19 +128,26 @@ function ohneAnfuehrungszeichen(wert) {
 // Markdown-Text aus der Datei → Tagesabschluss
 // Ist die Datei anders aufgebaut als erwartet, bleiben die Felder einfach leer.
 export function leseMarkdown(text) {
-  const eintrag = { datum: '', tagestyp: '', gemacht: '', gelernt: '', morgen: '' };
+  const eintrag = { datum: '', ankunftBuero: '', tagestyp: '', gemacht: '', gelernt: '', morgen: '' };
   let inhalt = String(text || '').replace(/\r\n?/g, '\n');
 
   // 1. Kopf (Frontmatter) zwischen den beiden "---"-Zeilen lesen
   const kopf = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(inhalt);
   if (kopf) {
     for (const zeile of kopf[1].split('\n')) {
-      const teil = /^([a-z]+):(.*)$/.exec(zeile);
-      if (teil && teil[1] === 'datum') {
-        eintrag.datum = ohneAnfuehrungszeichen(teil[2]);
+      const teil = /^([a-z_]+):(.*)$/.exec(zeile);
+      if (!teil) {
+        continue;
       }
-      if (teil && teil[1] === 'tagestyp') {
-        eintrag.tagestyp = ohneAnfuehrungszeichen(teil[2]);
+      const wert = ohneAnfuehrungszeichen(teil[2]);
+      if (teil[1] === 'datum') {
+        eintrag.datum = wert;
+      }
+      if (teil[1] === 'ankunft_buero' && istGueltigeUhrzeit(wert)) {
+        eintrag.ankunftBuero = wert;
+      }
+      if (teil[1] === 'tagestyp') {
+        eintrag.tagestyp = wert;
       }
     }
     inhalt = inhalt.slice(kopf[0].length);

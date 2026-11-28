@@ -95,7 +95,7 @@ Datei schon, wird sie aktualisiert (mit ihrer `sha`), nie doppelt angelegt.
 ```markdown
 ---
 datum: 2026-01-15
-tagestyp: Innendienst
+ankunft_buero: 16:45
 ---
 
 # Tagesabschluss 15.01.2026
@@ -113,7 +113,10 @@ tagestyp: Innendienst
 …
 ```
 
-- `tagestyp` ist `Außendienst` oder `Innendienst`.
+- `ankunft_buero` (Ankunft im Büro, `SS:MM`) ist freiwillig; fehlt die Angabe,
+  fehlt die Zeile.
+- Ältere Einträge haben stattdessen `tagestyp: Außendienst`/`Innendienst`. Die App
+  zeigt ihn weiter an und schreibt ihn beim Bearbeiten wieder mit.
 - Text in UTF-8 (Umlaute!), Zeilenenden `\n`.
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.

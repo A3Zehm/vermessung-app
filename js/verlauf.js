@@ -42,6 +42,13 @@ function baueKarte(datum, eintrag) {
 
   const kopf = neu('div', 'eintrag-kopf');
   kopf.append(neu('h3', 'eintrag-datum', datumMitWochentag(datum)));
+  if (eintrag.ankunftBuero) {
+    const zeit = neu('span', 'abzeichen abzeichen-zeit', '🏢 ' + eintrag.ankunftBuero);
+    zeit.title = 'Ankunft im Büro';
+    zeit.setAttribute('aria-label', 'Ankunft im Büro ' + eintrag.ankunftBuero + ' Uhr');
+    kopf.append(zeit);
+  }
+  // Ältere Einträge haben noch einen Tagestyp
   if (eintrag.tagestyp) {
     const art = eintrag.tagestyp === 'Außendienst' ? 'aussen' : 'innen';
     kopf.append(neu('span', 'abzeichen abzeichen-' + art, eintrag.tagestyp));

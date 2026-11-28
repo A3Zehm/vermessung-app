@@ -48,15 +48,12 @@
             <input id="feld-datum" name="datum" type="date">
             <p id="eintrag-status" class="hinweis klein" aria-live="polite"></p>
 
-            <fieldset class="ohne-rahmen">
-              <legend>Tagestyp</legend>
-              <div class="umschalter">
-                <input type="radio" id="typ-aussen" name="tagestyp" value="Außendienst">
-                <label for="typ-aussen">Außendienst</label>
-                <input type="radio" id="typ-innen" name="tagestyp" value="Innendienst">
-                <label for="typ-innen">Innendienst</label>
-              </div>
-            </fieldset>
+            <label for="feld-ankunft">Ankunft im Büro</label>
+            <div class="zeitzeile">
+              <input id="feld-ankunft" name="ankunft" type="time">
+              <button type="button" id="knopf-jetzt" class="knopf knopf-zweit">Jetzt</button>
+            </div>
+            <p class="hinweis klein">Freiwillig – leer lassen, wenn du nicht ins Büro kommst.</p>
           </div>
 
           <div class="karte">

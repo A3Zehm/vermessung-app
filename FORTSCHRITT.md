@@ -55,6 +55,14 @@ Handy.
 
 **Prototyp fertig (27.11.2026).**
 
+- [x] Schritt 7 – „Ankunft im Büro“ statt Außendienst/Innendienst (28.11.2026):
+      Uhrzeit-Feld mit Knopf „Jetzt“, freiwillig. In der Datei als
+      `ankunft_buero: SS:MM`. Verlauf zeigt „🏢 16:45“. Alte Einträge behalten
+      ihren `tagestyp` (Anzeige + beim Bearbeiten mitgeschrieben).
+      Service Worker → `v2`. Getestet mit nachgespielten GitHub-Antworten
+      (anlegen, alten Eintrag bearbeiten, Verlauf, Handy-Ansicht).
+      Noch nicht hochgeladen.
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm

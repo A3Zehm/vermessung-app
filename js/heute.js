@@ -12,9 +12,9 @@ import { ladeDatei, speichereDatei } from './github.js';
 import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
 import {
   FRAGEN,
-  TAGESTYPEN,
   heuteAlsText,
   istGueltigesDatum,
+  istGueltigeUhrzeit,
   datumDeutsch,
   pfadFuerDatum,
   erzeugeMarkdown,
@@ -26,18 +26,14 @@ let geladenesDatum = null; // Für welches Datum wurde zuletzt bei GitHub nachge
 let geladenerSha = null; //   Kennung der Datei beim Nachsehen (null = gab es noch nicht)
 let ungespeichert = false; // Wurde seitdem etwas getippt?
 let ladeNummer = 0; //         Schutz, falls schnell hintereinander das Datum gewechselt wird
+let alterTagestyp = ''; //     Tagestyp eines älteren Eintrags – wird beim Speichern mitgeschrieben
 
 const el = {}; // Die Elemente der Seite (werden in initHeute gefüllt)
 
 // ---------- Formular lesen und füllen ----------
 
-function gewaehlterTagestyp() {
-  const gewaehlt = el.typen.find((knopf) => knopf.checked);
-  return gewaehlt ? gewaehlt.value : '';
-}
-
 function leseFormular() {
-  const eintrag = { datum: el.datum.value, tagestyp: gewaehlterTagestyp() };
+  const eintrag = { datum: el.datum.value, ankunftBuero: el.ankunft.value, tagestyp: alterTagestyp };
   for (const frage of FRAGEN) {
     eintrag[frage.schluessel] = el.felder[frage.schluessel].value.trim();
   }
@@ -45,9 +41,8 @@ function leseFormular() {
 }
 
 function fuelleFormular(eintrag) {
-  for (const knopf of el.typen) {
-    knopf.checked = knopf.value === eintrag.tagestyp;
-  }
+  el.ankunft.value = eintrag.ankunftBuero || '';
+  alterTagestyp = eintrag.tagestyp || '';
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel].value = eintrag[frage.schluessel] || '';
     passeHoeheAn(el.felder[frage.schluessel]);
@@ -55,7 +50,7 @@ function fuelleFormular(eintrag) {
 }
 
 function leereFormular() {
-  fuelleFormular({ tagestyp: '' });
+  fuelleFormular({});
 }
 
 function hatText() {
@@ -73,8 +68,9 @@ function pruefeEintrag(eintrag) {
   if (!istGueltigesDatum(eintrag.datum)) {
     return { text: 'Bitte ein gültiges Datum wählen.', feld: el.datum };
   }
-  if (!TAGESTYPEN.includes(eintrag.tagestyp)) {
-    return { text: 'Bitte Außendienst oder Innendienst antippen.', feld: el.typen[0] };
+  // Die Uhrzeit ist freiwillig – aber wenn eine da ist, muss sie stimmen
+  if (eintrag.ankunftBuero && !istGueltigeUhrzeit(eintrag.ankunftBuero)) {
+    return { text: 'Bitte die Ankunftszeit vollständig eingeben (Stunden und Minuten) oder das Feld leeren.', feld: el.ankunft };
   }
   for (const frage of FRAGEN) {
     if (!eintrag[frage.schluessel]) {
@@ -82,6 +78,12 @@ function pruefeEintrag(eintrag) {
     }
   }
   return null;
+}
+
+// Aktuelle Uhrzeit als "SS:MM" in lokaler Zeit (für den Knopf „Jetzt“)
+function jetztAlsText() {
+  const jetzt = new Date();
+  return String(jetzt.getHours()).padStart(2, '0') + ':' + String(jetzt.getMinutes()).padStart(2, '0');
 }
 
 // ---------- Vorhandenen Eintrag laden ----------
@@ -233,7 +235,8 @@ export function initHeute() {
   el.datum = document.getElementById('feld-datum');
   el.status = document.getElementById('eintrag-status');
   el.meldung = document.getElementById('heute-meldung');
-  el.typen = Array.from(document.querySelectorAll('input[name="tagestyp"]'));
+  el.ankunft = document.getElementById('feld-ankunft');
+  el.jetzt = document.getElementById('knopf-jetzt');
   el.felder = {};
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel] = document.getElementById('feld-' + frage.schluessel);
@@ -251,6 +254,12 @@ export function initHeute() {
     if (ereignis.target.tagName === 'TEXTAREA') {
       passeHoeheAn(ereignis.target);
     }
+  });
+
+  el.jetzt.addEventListener('click', () => {
+    el.ankunft.value = jetztAlsText();
+    ungespeichert = true;
+    versteckeMeldung(el.meldung);
   });
 
   el.datum.addEventListener('change', () => ladeEintrag(el.datum.value));
