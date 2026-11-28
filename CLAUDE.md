@@ -113,10 +113,15 @@ Deshalb:
   JavaScript als Module (`<script type="module">`), eine Datei = eine Aufgabe.
 - Kommentare und Oberfläche **auf Deutsch**. Funktionsnamen dürfen deutsch sein,
   wenn es das Verständnis erleichtert.
-- **Handy zuerst:** große Tipp-Flächen (mind. 48 px), Schriftgröße in Eingabefeldern
-  mind. 16 px, eine Spalte.
+- **Vorrang: PC-Ansicht (seit 28.11.2026).** Zuerst wird die Ansicht am PC fertig
+  gemacht – im Browser und in der installierten App „Digitaler Kollege“ (im
+  Windows-Startmenü angepinnt, eigenes Fenster). Erst wenn die PC-Ansicht dem
+  Auftraggeber passt, wird an der Handy-Ansicht weitergearbeitet. Bis dahin die
+  Handy-Ansicht nur nicht kaputt machen.
 - **PC-Ansicht** ab 900 px Breite (`@media` am Ende von `css/style.css`): Reiter als
   Leiste links, kompaktere Größen, Platz wird genutzt. Das Handy bleibt unverändert.
+- **Handy-Ansicht** (später wieder im Fokus): große Tipp-Flächen (mind. 48 px),
+  Schriftgröße in Eingabefeldern mind. 16 px, eine Spalte.
 - **Dark Mode** als Standard, Farbwelt **Petrol/Türkis** (Farben stehen oben in
   `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf · Notizen · Wissen · Mehr.
 - Alle Pfade **relativ** (`./…`), weil die App unter `/vermessung-app/` läuft.
