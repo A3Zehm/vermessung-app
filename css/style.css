@@ -1041,71 +1041,206 @@ textarea {
 }
 
 /* ==========================================================================
-   Minispiel „Grenzstein ausgraben“ in der Seitenleiste (nur PC-Ansicht)
-   Das Bild wird klein gemalt und ohne Weichzeichnen vergrößert → Pixel-Look.
+   Minispiel „Grenzstein ausgraben“ – unten in der Reiter-Leiste
+   (am PC links, am Handy in der Schublade). Das Bild wird klein gemalt und
+   ohne Weichzeichnen vergrößert → Pixel-Look.
    ========================================================================== */
 .minispiel {
-  display: none;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 20px;
 }
 
-@media (min-width: 900px) {
-  .minispiel {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    margin-top: 20px;
-  }
+.minispiel-kopf {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  color: var(--text-leise);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
 
-  .minispiel-kopf {
-    margin: 0 0 6px;
-    padding: 0 12px;
-    color: var(--text-leise);
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
-  }
+.minispiel-feld {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation; /* schnelles Tippen am iPhone ohne Zoom */
+  -webkit-tap-highlight-color: transparent;
+}
 
-  .minispiel-feld {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-    overflow: hidden;
-    -webkit-user-select: none;
-    user-select: none;
-  }
+.minispiel-feld:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
 
-  .minispiel-feld:focus-visible {
-    outline: 2px solid var(--akzent);
-    outline-offset: 2px;
-  }
-
-  .minispiel-feld canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    image-rendering: pixelated;
-  }
+.minispiel-feld canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
 }
 
 /* Vögel des Minispiels fliegen über die ganze App. Die Fläche lässt alle
-   Klicks durch und ist nur in der PC-Ansicht zu sehen. */
+   Klicks durch. */
 .minispiel-voegel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Menü-Knopf, Schleier und Schubladen-Titel gibt es nur am Handy */
+.menue-knopf,
+.menue-schleier,
+.schublade-titel {
   display: none;
 }
 
-@media (min-width: 900px) {
-  .minispiel-voegel {
+/* ==========================================================================
+   Handy-Ansicht (schmaler Bildschirm unter 900 px)
+   Keine Reiterleiste unten mehr. Die Reiter liegen in einer Schublade, die von
+   links hereinfährt: Wischen vom linken Rand oder Tipp auf den Menü-Knopf.
+   ========================================================================== */
+@media (max-width: 899px) {
+  :root {
+    --reiter-hoehe: 0px; /* unten ist keine Leiste mehr → kein Platz freihalten */
+    --schublade: min(85vw, 340px);
+  }
+
+  /* Kopfzeile bleibt oben stehen, links der Menü-Knopf */
+  .kopf {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 6px 6px;
+    background: var(--hintergrund);
+    border-bottom: 1px solid var(--flaeche-hell);
+  }
+
+  .kopf-titel {
+    font-size: 1.1rem;
+  }
+
+  .kopf-datum {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  .menue-knopf {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .menue-knopf svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .menue-knopf:active {
+    background: var(--flaeche-hell);
+  }
+
+  .inhalt {
+    padding-top: 16px;
+  }
+
+  /* Die Schublade */
+  .reiterleiste {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    z-index: 40;
+    width: var(--schublade);
+    flex-direction: column;
+    gap: 4px;
+    padding: calc(16px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    border-top: 0;
+    border-right: 1px solid var(--flaeche-hell);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+
+  body.menue-offen .reiterleiste {
+    transform: none;
+  }
+
+  .schublade-titel {
+    display: block;
+    margin: 0 0 12px;
+    padding: 0 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .reiter {
+    flex: 0 0 auto;
+    min-height: 48px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  .reiter-symbol {
+    width: 22px;
+    height: 22px;
+  }
+
+  .reiter[aria-current="page"] {
+    background: var(--akzent-zart);
+  }
+
+  .reiter[aria-current="page"] .reiter-symbol {
+    width: 22px;
+    padding: 0;
+    background: none;
+  }
+
+  /* Abdunkeln rechts neben der offenen Schublade */
+  .menue-schleier {
     display: block;
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 50;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
     pointer-events: none;
-    image-rendering: pixelated;
+    transition: opacity 0.25s ease;
+  }
+
+  body.menue-offen .menue-schleier {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .minispiel {
+    margin-top: 16px;
   }
 }

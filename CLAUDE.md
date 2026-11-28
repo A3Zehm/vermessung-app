@@ -113,15 +113,20 @@ Deshalb:
   JavaScript als Module (`<script type="module">`), eine Datei = eine Aufgabe.
 - Kommentare und Oberfläche **auf Deutsch**. Funktionsnamen dürfen deutsch sein,
   wenn es das Verständnis erleichtert.
-- **Vorrang: PC-Ansicht (seit 28.11.2026).** Zuerst wird die Ansicht am PC fertig
-  gemacht – im Browser und in der installierten App „Digitaler Kollege“ (im
-  Windows-Startmenü angepinnt, eigenes Fenster). Erst wenn die PC-Ansicht dem
-  Auftraggeber passt, wird an der Handy-Ansicht weitergearbeitet. Bis dahin die
-  Handy-Ansicht nur nicht kaputt machen.
-- **PC-Ansicht** ab 900 px Breite (`@media` am Ende von `css/style.css`): Reiter als
-  Leiste links, kompaktere Größen, Platz wird genutzt. Das Handy bleibt unverändert.
-- **Handy-Ansicht** (später wieder im Fokus): große Tipp-Flächen (mind. 48 px),
-  Schriftgröße in Eingabefeldern mind. 16 px, eine Spalte.
+- **PC und Handy (iPhone 15) sind beide im Fokus** (seit 28.11.2026 abends; die
+  PC-Ansicht passt dem Auftraggeber). PC = Browser und die im Windows-Startmenü
+  angepinnte App „Digitaler Kollege“.
+- **PC-Ansicht** ab 900 px Breite (`@media (min-width: 900px)` in `css/style.css`):
+  Reiter als Leiste links, darunter das Minispiel.
+- **Handy-Ansicht** unter 900 px (`@media (max-width: 899px)` am Ende von
+  `css/style.css`): keine Reiterleiste unten, sondern eine **Schublade** von links
+  (`js/menue.js`): Wischen vom linken Rand (24 px) oder Menü-Knopf ☰ oben links;
+  Tipp auf einen Reiter schließt sie. Darin auch das Minispiel (läuft nur bei
+  offener Schublade). Große Tipp-Flächen (mind. 48 px), Schrift in
+  Eingabefeldern mind. 16 px, eine Spalte.
+- **Geräte-Unterschiede** über `js/geraet.js` (`istHandy()`,
+  `istHomescreenApp()`, Klassen `ist-handy`/`ist-pc`/`ist-homescreen-app` am
+  `<body>`).
 - **Dark Mode** als Standard, Farbwelt **Petrol/Türkis** (Farben stehen oben in
   `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf (Monatskalender, Tag antippen → Fenster
   mit allen Angaben) · Notizen · Wissen · Mehr.

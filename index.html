@@ -31,9 +31,20 @@
 </head>
 <body>
   <header class="kopf">
-    <h1 class="kopf-titel">Digitaler Kollege</h1>
-    <p class="kopf-datum" id="heute-datum"></p>
+    <!-- Menü-Knopf: nur am Handy sichtbar, öffnet die Schublade mit den Reitern -->
+    <button type="button" class="menue-knopf" id="menue-knopf" aria-label="Menü öffnen" aria-expanded="false" aria-controls="hauptmenue">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="kopf-text">
+      <h1 class="kopf-titel">Digitaler Kollege</h1>
+      <p class="kopf-datum" id="heute-datum"></p>
+    </div>
   </header>
+
+  <!-- Abdunkeln hinter der offenen Schublade (Handy); ein Tipp darauf schließt sie -->
+  <div class="menue-schleier" id="menue-schleier" aria-hidden="true"></div>
 
   <main class="inhalt">
     <!-- Seite 1: Tagebuch. Adresse bleibt #heute, damit alte Links gehen. -->
@@ -285,8 +296,10 @@
     </section>
   </main>
 
-  <!-- Reiterleiste unten (mit dem Daumen erreichbar) -->
-  <nav class="reiterleiste" aria-label="Hauptnavigation">
+  <!-- Reiter: am PC eine Leiste links, am Handy eine Schublade, die von links
+       hereinfährt (Wischen vom linken Rand oder Menü-Knopf oben links) -->
+  <nav class="reiterleiste" id="hauptmenue" aria-label="Hauptnavigation">
+    <p class="schublade-titel">Digitaler Kollege</p>
     <a class="reiter" href="#heute" data-reiter="heute">
       <svg class="reiter-symbol" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 3 3 19h18L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>

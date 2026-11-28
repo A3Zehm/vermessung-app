@@ -145,6 +145,13 @@ Handy.
       fliegen von links quer über die ganze App (Fläche lässt Klicks durch).
       Service Worker → `v13`.
 
+- [x] Schritt 14 – iPhone-Ansicht mit Menü-Schublade (28.11.2026): keine
+      Reiterleiste unten mehr; Schublade von links (`js/menue.js`): vom linken
+      Rand wischen oder ☰ oben links, Tipp auf Reiter schließt sie. Minispiel in
+      der Schublade (läuft nur, wenn offen). `js/geraet.js` für Unterschiede
+      Handy/PC/Homescreen-App. Service Worker → `v14`. Getestet in Edge als
+      iPhone 15 (393 × 852, Touch) und am PC (unverändert).
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm

@@ -13,6 +13,8 @@ import { initVerlauf } from './verlauf.js';
 import { initNotizen } from './notizen.js';
 import { initWissen } from './wissen.js';
 import { initMinispiel } from './minispiel.js';
+import { initGeraet } from './geraet.js';
+import { initMenue } from './menue.js';
 
 // Die Seiten der App (Namen wie in index.html: "seite-heute" usw.)
 // „heute“ ist der Reiter „Tagebuch“ (die Adresse #heute bleibt, damit alte Links gehen).
@@ -76,6 +78,8 @@ function meldeServiceWorkerAn() {
 meldeServiceWorkerAn();
 window.addEventListener('hashchange', zeigeAktuelleSeite);
 zeigeHeutigesDatum();
+initGeraet();
+initMenue();
 initEinstellungen();
 initHeute();
 initVerlauf();

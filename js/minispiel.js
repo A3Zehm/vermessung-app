@@ -1,4 +1,5 @@
-// minispiel.js – kleines Spiel in der Seitenleiste (nur PC-Ansicht).
+// minispiel.js – kleines Spiel unten in der Reiter-Leiste
+// (am PC links, am Handy in der Menü-Schublade).
 //
 // Ein Vermesser in Pixel-Optik gräbt einen Grenzstein aus. Jeder Klick ist ein
 // Spatenstich. Nach rund 100 Stichen ist der Stein frei → 1 Punkt.
@@ -13,6 +14,8 @@
 //    des Spatenstichs gibt es eine Pose; dazwischen wird weich übergeblendet.
 //    Knie und Ellbogen werden ausgerechnet, damit Hände und Füße an Spaten und
 //    Boden bleiben. So wirkt die Bewegung echt, obwohl alles aus Pixeln ist.
+
+import { istHandy } from './geraet.js';
 
 const PIXEL = 3; // ein Spiel-Pixel = 3 Bildschirm-Pixel
 
@@ -782,8 +785,20 @@ export function initMinispiel() {
     const dt = Math.min(0.05, (jetzt - letzteZeit) / 1000);
     letzteZeit = jetzt;
 
-    // In der Handy-Ansicht ist das Spiel ausgeblendet → nichts tun
-    if (feld.offsetParent === null || document.hidden) return;
+    // Nicht zu sehen (Handy mit geschlossener Schublade, Fenster im
+    // Hintergrund)? Dann nichts tun – spart Akku. Fliegende Vögel verschwinden.
+    const sichtbar =
+      feld.offsetParent !== null &&
+      !document.hidden &&
+      (!istHandy() || document.body.classList.contains('menue-offen'));
+    if (!sichtbar) {
+      if (hatteVoegel) {
+        vctx.clearRect(0, 0, voegelFlaeche.width, voegelFlaeche.height);
+        voegel = [];
+        hatteVoegel = false;
+      }
+      return;
+    }
     passeGroesseAn();
     if (leinwand.hidden) return;
 
