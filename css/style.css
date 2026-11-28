@@ -439,7 +439,29 @@ textarea {
   white-space: nowrap;
 }
 
-/* ---------- Tagebuch: Straße und Stadtteil ---------- */
+/* ---------- Tagebuch: Ankunftszeiten und Ort je nebeneinander ---------- */
+.ankunftzeile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ankunftzeile .zeitzeile {
+  gap: 6px;
+}
+
+.ankunftzeile .knopf-jetzt {
+  padding: 8px 10px;
+}
+
+/* Sehr schmale Bildschirme (Handy): untereinander, damit nichts über den Rand ragt */
+@media (max-width: 520px) {
+  .ankunftzeile {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 .ortzeile {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -902,6 +924,10 @@ textarea {
 
   .zeitzeile {
     max-width: 320px;
+  }
+
+  .ankunftzeile {
+    max-width: 660px;
   }
 
   #feld-datum {

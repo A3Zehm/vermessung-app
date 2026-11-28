@@ -54,16 +54,22 @@
               <option value="">– keine Angabe –</option>
             </select>
 
-            <label for="feld-ankunft-morgens">Ankunft im Büro (morgens)</label>
-            <div class="zeitzeile">
-              <input id="feld-ankunft-morgens" name="ankunft-morgens" type="time">
-              <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-morgens">Jetzt</button>
-            </div>
-
-            <label for="feld-ankunft-nachmittags">Ankunft im Büro (nachmittags)</label>
-            <div class="zeitzeile">
-              <input id="feld-ankunft-nachmittags" name="ankunft-nachmittags" type="time">
-              <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-nachmittags">Jetzt</button>
+            <!-- Beide Ankunftszeiten nebeneinander -->
+            <div class="ankunftzeile">
+              <div>
+                <label for="feld-ankunft-morgens">Ankunft im Büro (morgens)</label>
+                <div class="zeitzeile">
+                  <input id="feld-ankunft-morgens" name="ankunft-morgens" type="time">
+                  <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-morgens">Jetzt</button>
+                </div>
+              </div>
+              <div>
+                <label for="feld-ankunft-nachmittags">Ankunft im Büro (nachmittags)</label>
+                <div class="zeitzeile">
+                  <input id="feld-ankunft-nachmittags" name="ankunft-nachmittags" type="time">
+                  <button type="button" class="knopf knopf-zweit knopf-jetzt" data-feld="feld-ankunft-nachmittags">Jetzt</button>
+                </div>
+              </div>
             </div>
 
             <div class="ortzeile">
