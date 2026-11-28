@@ -134,6 +134,13 @@ Handy.
       Kalender-Fenster zeigt beide. Service Worker → `v10`. Getestet mit
       nachgespielten Antworten. Hochgeladen (v10 live).
 
+- [x] Schritt 13 – Minispiel „Grenzstein ausgraben“ (28.11.2026, Prototyp):
+      `js/minispiel.js`, in der Seitenleiste unter „Mehr“ (nur PC-Ansicht).
+      Pixel-Vermesser mit Helm und Warnweste gräbt per Klick; nach 90–110
+      Stichen ist der Stein frei → 1 Punkt. Punkte bleiben im localStorage
+      (`vermessung-app.spiel.*`). Bewegung über Gelenk-Posen (Einstechen,
+      Hebeln, Anheben, Werfen). Service Worker → `v11`. Getestet in Edge.
+
 ## Als Nächstes
 
 - [x] App am Handy installieren und testen → läuft, auf dem Startbildschirm
