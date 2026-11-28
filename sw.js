@@ -16,7 +16,7 @@
 // WICHTIG beim Weiterbauen: Neue Dateien unten in APP_DATEIEN eintragen und
 // die VERSION erhöhen.
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE_NAME = 'digitaler-kollege-' + VERSION;
 
 const APP_DATEIEN = [
@@ -29,6 +29,7 @@ const APP_DATEIEN = [
   './js/einstellungen.js',
   './js/github.js',
   './js/heute.js',
+  './js/minispiel.js',
   './js/notizen.js',
   './js/notizen-daten.js',
   './js/notizen-laden.js',

@@ -12,6 +12,7 @@ import { initHeute } from './heute.js';
 import { initVerlauf } from './verlauf.js';
 import { initNotizen } from './notizen.js';
 import { initWissen } from './wissen.js';
+import { initMinispiel } from './minispiel.js';
 
 // Die Seiten der App (Namen wie in index.html: "seite-heute" usw.)
 // „heute“ ist der Reiter „Tagebuch“ (die Adresse #heute bleibt, damit alte Links gehen).
@@ -80,6 +81,7 @@ initHeute();
 initVerlauf();
 initNotizen();
 initWissen();
+initMinispiel();
 
 // Noch kein Zugang eingerichtet? Dann beim ersten Öffnen gleich die Einstellungen zeigen.
 if (!istEingerichtet() && location.hash === '') {

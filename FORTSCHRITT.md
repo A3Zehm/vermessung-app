@@ -132,7 +132,7 @@ Handy.
       `ankunft_morgens`/`ankunft_nachmittags`. Alte `ankunft_buero` wird nach
       Uhrzeit einsortiert (vor/ab 12 Uhr). Hinweistext darunter entfernt.
       Kalender-Fenster zeigt beide. Service Worker → `v10`. Getestet mit
-      nachgespielten Antworten. **Noch nicht hochgeladen.**
+      nachgespielten Antworten. Hochgeladen (v10 live).
 
 ## Als Nächstes
 

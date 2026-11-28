@@ -1013,3 +1013,55 @@ textarea {
     font-size: 0.72rem;
   }
 }
+
+/* ==========================================================================
+   Minispiel „Grenzstein ausgraben“ in der Seitenleiste (nur PC-Ansicht)
+   Das Bild wird klein gemalt und ohne Weichzeichnen vergrößert → Pixel-Look.
+   ========================================================================== */
+.minispiel {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .minispiel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 20px;
+  }
+
+  .minispiel-kopf {
+    margin: 0 0 6px;
+    padding: 0 12px;
+    color: var(--text-leise);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .minispiel-feld {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .minispiel-feld:focus-visible {
+    outline: 2px solid var(--akzent);
+    outline-offset: 2px;
+  }
+
+  .minispiel-feld canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+  }
+}
