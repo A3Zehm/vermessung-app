@@ -469,17 +469,6 @@ textarea {
   white-space: nowrap;
 }
 
-.schreibhilfe {
-  margin-top: 10px;
-}
-
-.schreibhilfe ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
-  color: var(--text-leise);
-  font-size: 0.9rem;
-}
-
 /* ---------- Notizen ---------- */
 .notiz-anzahl {
   margin: 4px 4px 10px;
