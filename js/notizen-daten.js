@@ -1,4 +1,4 @@
-// notizen-daten.js – wie eine Notiz als Datei aussieht, und die Suche.
+// notizen-daten.js – wie eine Notiz als Datei aussieht.
 //
 // Jede Notiz ist eine eigene Markdown-Datei im privaten Daten-Repository:
 //   notizen/2026/11/2026-11-28-184205.md   (Datum und Uhrzeit mit Sekunden)
@@ -6,8 +6,7 @@
 // Inhalt:
 //   ---
 //   erstellt: 2026-11-28 18:42
-//   von: AB              ← freiwillig (Kürzel), fehlt sonst
-//   wichtig: ja          ← nur, wenn wichtig
+//   (ältere Notizen können noch „von:“ und „wichtig:“ haben – das bleibt erhalten)
 //   ---
 //
 //   Der Text der Notiz …
@@ -108,51 +107,4 @@ export function zeitpunktDeutsch(erstellt) {
     return '';
   }
   return teile[3] + '.' + teile[2] + '.' + teile[1] + (teile[4] ? ', ' + teile[4] : '');
-}
-
-// ---------- Suche ----------
-// Wie in der Ausbildungs-App:
-//  - Umlaute zählen gleich: „Gebäude“, „Gebaeude“ und „Gebaude“ finden sich gegenseitig.
-//  - Groß/klein egal.
-//  - Kurze Suchwörter (bis 3 Zeichen, z. B. „GAB“) finden nur Wortanfänge,
-//    damit „GAB“ nicht „Abgabe“ findet.
-//  - Mehrere Wörter: Alle müssen vorkommen.
-
-export function vereinfache(text) {
-  return String(text || '')
-    .toLocaleLowerCase('de')
-    .replace(/ß/g, 'ss')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // Pünktchen und Akzente weg: ä → a, é → e
-    .replace(/ae/g, 'a') //               und „ae“ zählt wie „ä“, also auch wie „a“
-    .replace(/oe/g, 'o')
-    .replace(/ue/g, 'u');
-}
-
-function istWortanfang(text, stelle) {
-  return stelle === 0 || !/[a-z0-9]/.test(text[stelle - 1]);
-}
-
-function enthaeltWort(text, wort) {
-  if (wort.length > 3) {
-    return text.includes(wort);
-  }
-  let stelle = text.indexOf(wort);
-  while (stelle !== -1) {
-    if (istWortanfang(text, stelle)) {
-      return true;
-    }
-    stelle = text.indexOf(wort, stelle + 1);
-  }
-  return false;
-}
-
-// Passt die Notiz zur Suche? Durchsucht Text und „von“.
-export function passtZurSuche(notiz, suche) {
-  const woerter = vereinfache(suche).split(/\s+/).filter(Boolean);
-  if (woerter.length === 0) {
-    return true;
-  }
-  const text = vereinfache(notiz.text + ' ' + notiz.von);
-  return woerter.every((wort) => enthaeltWort(text, wort));
 }

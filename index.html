@@ -94,13 +94,6 @@
           <label for="notiz-text" id="notiz-text-label">Neue Notiz</label>
           <textarea id="notiz-text" rows="3" placeholder="Kurz festhalten, z. B. ein Tipp von einem Kollegen"></textarea>
 
-          <label for="notiz-von">Von (Kürzel, freiwillig)</label>
-          <input id="notiz-von" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="z. B. AB">
-
-          <label class="ankreuzen" for="notiz-wichtig">
-            <input id="notiz-wichtig" type="checkbox">
-            <span>Wichtig ⭐</span>
-          </label>
 
           <div class="knopfreihe">
             <button type="submit" id="knopf-notiz-speichern" class="knopf">Notiz speichern</button>
@@ -110,17 +103,6 @@
         <p id="notiz-formular-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
       </form>
 
-      <div class="karte notiz-filter">
-        <label for="notiz-suche" class="unsichtbar">Notizen durchsuchen</label>
-        <input id="notiz-suche" type="search" autocomplete="off" placeholder="Suchen …">
-        <div class="filterzeile">
-          <label class="ankreuzen" for="notiz-nur-wichtig">
-            <input id="notiz-nur-wichtig" type="checkbox">
-            <span>Nur wichtige</span>
-          </label>
-          <button type="button" id="knopf-notizen-laden" class="knopf knopf-zweit knopf-klein">Aktualisieren</button>
-        </div>
-      </div>
 
       <p id="notizen-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
       <p id="notizen-anzahl" class="hinweis klein notiz-anzahl" aria-live="polite"></p>
@@ -146,10 +128,6 @@
               <option value="allgemeines">Allgemeines</option>
             </select>
 
-            <div id="neu-kuerzel-gruppe">
-              <label for="neu-kuerzel">Kürzel (freiwillig)</label>
-              <input id="neu-kuerzel" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="z. B. GH">
-            </div>
 
             <label for="neu-titel">Titel</label>
             <input id="neu-titel" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Grenzherstellung">
@@ -180,10 +158,6 @@
 
         <form id="wissen-bearbeiten-formular" class="karte formular" novalidate hidden>
           <fieldset id="wissen-bearbeiten-bereich" class="ohne-rahmen">
-            <div id="bearb-kuerzel-gruppe">
-              <label for="bearb-kuerzel">Kürzel (freiwillig)</label>
-              <input id="bearb-kuerzel" type="text" maxlength="10" autocomplete="off" autocapitalize="characters">
-            </div>
 
             <label for="bearb-titel">Titel</label>
             <input id="bearb-titel" type="text" maxlength="80" autocomplete="off">

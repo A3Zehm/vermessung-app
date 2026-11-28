@@ -1,7 +1,7 @@
 // notizen.js – der Reiter „Notizen“: eine Liste, neueste oben.
 //
-// Oben das Formular für eine neue Notiz (Text, „von“ als Kürzel, wichtig ja/nein),
-// darunter Suche, Filter „Nur wichtige“ und die Notizen als Karten.
+// Oben das Formular für eine neue Notiz (nur Text),
+// darunter die Notizen als Karten. Die Liste lädt bei jedem Öffnen des Reiters neu.
 // Jede Notiz kann bearbeitet oder gelöscht werden.
 //
 // Die Notizen liegen im privaten Daten-Repository unter
@@ -17,7 +17,6 @@ import {
   erzeugeNotiz,
   leseNotiz,
   zeitpunktDeutsch,
-  passtZurSuche,
 } from './notizen-daten.js';
 
 // Bereits geladene Notizen: Pfad → { sha, notiz }. Eine Datei wird nur neu
@@ -59,8 +58,7 @@ function istSichtbar() {
 
 function hatUngespeichertes() {
   if (bearbeite) {
-    const n = bearbeite.notiz;
-    return el.text.value.trim() !== n.text || el.von.value.trim() !== n.von || el.wichtig.checked !== n.wichtig;
+    return el.text.value.trim() !== bearbeite.notiz.text;
   }
   return el.text.value.trim() !== '';
 }
@@ -108,18 +106,10 @@ function alleAusZwischenspeicher() {
 
 function baueKarte(eintrag) {
   const { notiz } = eintrag;
-  const karte = neu('article', notiz.wichtig ? 'karte notiz notiz-wichtig' : 'karte notiz');
+  const karte = neu('article', 'karte notiz');
 
   const kopf = neu('div', 'eintrag-kopf');
   kopf.append(neu('span', 'notiz-zeit', zeitpunktDeutsch(notiz.erstellt)));
-  if (notiz.von) {
-    const von = neu('span', 'abzeichen abzeichen-von', 'von ' + notiz.von);
-    kopf.append(von);
-  }
-  if (notiz.wichtig) {
-    const stern = neu('span', 'abzeichen abzeichen-wichtig', '⭐ wichtig');
-    kopf.append(stern);
-  }
   karte.append(kopf);
 
   karte.append(neu('p', 'eintrag-text notiz-text', notiz.text || '(leer)'));
@@ -137,21 +127,13 @@ function baueKarte(eintrag) {
   return karte;
 }
 
-// Zeigt die Liste mit Suche und Filter an (ohne neu zu laden).
+// Zeigt die Liste an (ohne neu zu laden).
 function zeigeListe() {
-  const suche = el.suche.value;
-  const nurWichtig = el.nurWichtig.checked;
-  const treffer = alle.filter((eintrag) => (!nurWichtig || eintrag.notiz.wichtig) && passtZurSuche(eintrag.notiz, suche));
-
-  el.liste.replaceChildren(...treffer.map(baueKarte));
+  el.liste.replaceChildren(...alle.map(baueKarte));
   versteckeMeldung(el.meldung);
 
   if (alle.length === 0) {
     el.anzahl.textContent = 'Noch keine Notizen. Deine erste Notiz erscheint hier.';
-  } else if (treffer.length === 0) {
-    el.anzahl.textContent = 'Keine Notiz passt zur Suche.';
-  } else if (treffer.length < alle.length) {
-    el.anzahl.textContent = treffer.length + ' von ' + alle.length + ' Notizen';
   } else {
     el.anzahl.textContent = alle.length === 1 ? '1 Notiz' : alle.length + ' Notizen';
   }
@@ -168,7 +150,6 @@ async function ladeListe() {
   }
 
   const nummer = ++ladeNummer;
-  el.knopfLaden.disabled = true;
   if (alle.length === 0) {
     zeigeMeldung(el.meldung, 'Lade deine Notizen …', 'info');
   }
@@ -183,10 +164,6 @@ async function ladeListe() {
     if (nummer === ladeNummer) {
       zeigeMeldung(el.meldung, fehler.message, 'schlecht');
     }
-  } finally {
-    if (nummer === ladeNummer) {
-      el.knopfLaden.disabled = false;
-    }
   }
 }
 
@@ -195,8 +172,6 @@ async function ladeListe() {
 function leereFormular() {
   bearbeite = null;
   el.text.value = '';
-  el.von.value = '';
-  el.wichtig.checked = false;
   el.textLabel.textContent = 'Neue Notiz';
   el.knopfSpeichern.textContent = 'Notiz speichern';
   el.knopfAbbrechen.hidden = true;
@@ -209,8 +184,6 @@ function starteBearbeiten(eintrag) {
   }
   bearbeite = eintrag;
   el.text.value = eintrag.notiz.text;
-  el.von.value = eintrag.notiz.von;
-  el.wichtig.checked = eintrag.notiz.wichtig;
   el.textLabel.textContent = 'Notiz vom ' + zeitpunktDeutsch(eintrag.notiz.erstellt) + ' bearbeiten';
   el.knopfSpeichern.textContent = 'Änderung speichern';
   el.knopfAbbrechen.hidden = false;
@@ -279,7 +252,8 @@ async function speichereNotiz(ereignis) {
       }
     }
 
-    const notiz = { erstellt, von: el.von.value.trim(), wichtig: el.wichtig.checked, text };
+    // „von“ und „wichtig“ werden nicht mehr abgefragt; stehen sie in einer älteren Notiz, bleiben sie erhalten
+    const notiz = { erstellt, von: vorher ? vorher.notiz.von : '', wichtig: vorher ? vorher.notiz.wichtig : false, text };
     const inhalt = erzeugeNotiz(notiz);
     const nachricht = 'Notiz ' + erstellt + (vorher ? ' aktualisiert' : '');
     const neuerSha = await speichereDatei(zugang, pfad, inhalt, nachricht, alterSha);
@@ -313,7 +287,7 @@ async function loescheNotiz(eintrag) {
     const vorhanden = await ladeDatei(zugang, eintrag.pfad);
     if (vorhanden) {
       if (vorhanden.sha !== eintrag.sha) {
-        zeigeMeldung(el.meldung, 'Die Notiz wurde inzwischen woanders geändert. Bitte erst „Aktualisieren“ und dann erneut löschen.', 'schlecht');
+        zeigeMeldung(el.meldung, 'Die Notiz wurde inzwischen woanders geändert. Bitte den Reiter neu öffnen und erneut löschen.', 'schlecht');
         return;
       }
       await loescheDatei(zugang, eintrag.pfad, 'Notiz ' + eintrag.notiz.erstellt + ' gelöscht', vorhanden.sha);
@@ -336,14 +310,9 @@ export function initNotizen() {
   el.bereich = document.getElementById('notiz-bereich');
   el.textLabel = document.getElementById('notiz-text-label');
   el.text = document.getElementById('notiz-text');
-  el.von = document.getElementById('notiz-von');
-  el.wichtig = document.getElementById('notiz-wichtig');
   el.knopfSpeichern = document.getElementById('knopf-notiz-speichern');
   el.knopfAbbrechen = document.getElementById('knopf-notiz-abbrechen');
   el.formularMeldung = document.getElementById('notiz-formular-meldung');
-  el.suche = document.getElementById('notiz-suche');
-  el.nurWichtig = document.getElementById('notiz-nur-wichtig');
-  el.knopfLaden = document.getElementById('knopf-notizen-laden');
   el.meldung = document.getElementById('notizen-meldung');
   el.anzahl = document.getElementById('notizen-anzahl');
   el.liste = document.getElementById('notizen-liste');
@@ -354,9 +323,6 @@ export function initNotizen() {
     passeHoeheAn(el.text);
     versteckeMeldung(el.formularMeldung);
   });
-  el.suche.addEventListener('input', zeigeListe);
-  el.nurWichtig.addEventListener('change', zeigeListe);
-  el.knopfLaden.addEventListener('click', ladeListe);
 
   // Nicht aus Versehen ungespeicherten Text verlieren
   window.addEventListener('beforeunload', (ereignis) => {

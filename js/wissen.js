@@ -104,15 +104,15 @@ async function ladeAlleSeiten(zugang) {
     .map((datei) => ({ ...datei.ort, pfad: datei.pfad, ...zwischenspeicher.get(datei.pfad) }));
 }
 
-// Erst nach „reihenfolge“ (Seiten ohne Angabe ans Ende), dann nach Kürzel bzw. Titel
+// Erst nach „reihenfolge“ (Seiten ohne Angabe ans Ende), dann nach Titel
 function vergleicheSeiten(a, b) {
   const ra = a.seite.reihenfolge ?? Infinity;
   const rb = b.seite.reihenfolge ?? Infinity;
   if (ra !== rb) {
     return ra - rb;
   }
-  const na = (a.seite.kuerzel || a.seite.titel).toLocaleLowerCase('de');
-  const nb = (b.seite.kuerzel || b.seite.titel).toLocaleLowerCase('de');
+  const na = a.seite.titel.toLocaleLowerCase('de');
+  const nb = b.seite.titel.toLocaleLowerCase('de');
   return na.localeCompare(nb, 'de');
 }
 
@@ -133,9 +133,6 @@ function baueUebersicht(seiten) {
       for (const eintrag of inBereich) {
         const link = neu('a', 'wissen-link');
         link.href = '#wissen/' + eintrag.ordner + '/' + eintrag.name;
-        if (eintrag.seite.kuerzel) {
-          link.append(neu('span', 'abzeichen abzeichen-aussen', eintrag.seite.kuerzel));
-        }
         link.append(neu('span', 'wissen-link-titel', eintrag.seite.titel));
         const punkt = neu('li');
         punkt.append(link);
@@ -276,9 +273,6 @@ function starteBearbeiten() {
   if (!aktuell) {
     return;
   }
-  const mitKuerzel = bereichNach(aktuell.ordner).mitKuerzel;
-  el.kuerzelGruppe.hidden = !mitKuerzel;
-  el.bearbKuerzel.value = aktuell.seite.kuerzel;
   el.bearbTitel.value = aktuell.seite.titel;
   el.bearbInhalt.value = aktuell.seite.inhalt;
   bearbeitet = false;
@@ -318,7 +312,7 @@ async function speichereSeite(ereignis) {
 
   const seite = {
     titel: el.bearbTitel.value.trim(),
-    kuerzel: bereichNach(aktuell.ordner).mitKuerzel ? el.bearbKuerzel.value.trim() : '',
+    kuerzel: aktuell.seite.kuerzel, // wird nicht mehr angezeigt, bleibt aber in der Datei
     reihenfolge: aktuell.seite.reihenfolge, // bleibt, wie sie war
     inhalt: el.bearbInhalt.value,
   };
@@ -370,15 +364,9 @@ function zeigeNeuFormular(anzeigen) {
   el.knopfNeu.hidden = anzeigen;
   versteckeMeldung(el.neuMeldung);
   if (anzeigen) {
-    el.neuKuerzel.value = '';
     el.neuTitel.value = '';
-    passeNeuFormularAn();
-    (el.neuKuerzelGruppe.hidden ? el.neuTitel : el.neuKuerzel).focus();
+    el.neuTitel.focus();
   }
-}
-
-function passeNeuFormularAn() {
-  el.neuKuerzelGruppe.hidden = !bereichNach(el.neuOrdner.value).mitKuerzel;
 }
 
 async function legeSeiteAn(ereignis) {
@@ -396,17 +384,16 @@ async function legeSeiteAn(ereignis) {
   if (!bereich) {
     return;
   }
-  const kuerzel = bereich.mitKuerzel ? el.neuKuerzel.value.trim() : '';
   const titel = el.neuTitel.value.trim();
   if (!titel) {
     melde(el.neuMeldung, 'Bitte einen Titel eingeben.', 'schlecht');
     el.neuTitel.focus();
     return;
   }
-  // Dateiname: aus dem Kürzel, wenn es eines gibt (gh.md), sonst aus dem Titel
-  const name = nameAusText(kuerzel || titel);
+  // Dateiname aus dem Titel, z. B. „Digital-Nivellement“ → digital-nivellement.md
+  const name = nameAusText(titel);
   if (!name) {
-    melde(el.neuMeldung, 'Bitte Buchstaben oder Ziffern im ' + (kuerzel ? 'Kürzel' : 'Titel') + ' verwenden.', 'schlecht');
+    melde(el.neuMeldung, 'Bitte Buchstaben oder Ziffern im Titel verwenden.', 'schlecht');
     return;
   }
   const pfad = pfadFuerSeite(ordner, name);
@@ -415,10 +402,10 @@ async function legeSeiteAn(ereignis) {
   melde(el.neuMeldung, 'Lege an …', 'info');
   try {
     if (await ladeDatei(zugang, pfad)) {
-      melde(el.neuMeldung, 'Eine Seite „' + (kuerzel || titel) + '“ gibt es schon in diesem Bereich.', 'schlecht');
+      melde(el.neuMeldung, 'Eine Seite „' + titel + '“ gibt es schon in diesem Bereich.', 'schlecht');
       return;
     }
-    const seite = { titel, kuerzel, inhalt: vorlageInhalt(ordner) };
+    const seite = { titel, kuerzel: '', inhalt: vorlageInhalt(ordner) };
     const text = erzeugeSeite(seite);
     const sha = await speichereDatei(zugang, pfad, text, 'Wissen: neue Seite ' + hauptueberschrift(seite), null);
     zwischenspeicher.set(pfad, { sha, seite: leseSeite(text, name) });
@@ -470,8 +457,6 @@ export function initWissen() {
   el.neuFormular = document.getElementById('wissen-neu-formular');
   el.neuBereich = document.getElementById('wissen-neu-bereich');
   el.neuOrdner = document.getElementById('neu-ordner');
-  el.neuKuerzelGruppe = document.getElementById('neu-kuerzel-gruppe');
-  el.neuKuerzel = document.getElementById('neu-kuerzel');
   el.neuTitel = document.getElementById('neu-titel');
   el.neuMeldung = document.getElementById('wissen-neu-meldung');
 
@@ -482,15 +467,12 @@ export function initWissen() {
   el.knopfBearbeiten = document.getElementById('knopf-seite-bearbeiten');
   el.bearbeitenFormular = document.getElementById('wissen-bearbeiten-formular');
   el.bearbeitenBereich = document.getElementById('wissen-bearbeiten-bereich');
-  el.kuerzelGruppe = document.getElementById('bearb-kuerzel-gruppe');
-  el.bearbKuerzel = document.getElementById('bearb-kuerzel');
   el.bearbTitel = document.getElementById('bearb-titel');
   el.bearbInhalt = document.getElementById('bearb-inhalt');
   el.bearbeitenMeldung = document.getElementById('wissen-bearbeiten-meldung');
 
   el.knopfNeu.addEventListener('click', () => zeigeNeuFormular(true));
   document.getElementById('knopf-neu-abbrechen').addEventListener('click', () => zeigeNeuFormular(false));
-  el.neuOrdner.addEventListener('change', passeNeuFormularAn);
   el.neuFormular.addEventListener('submit', legeSeiteAn);
 
   el.knopfBearbeiten.addEventListener('click', starteBearbeiten);

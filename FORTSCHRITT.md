@@ -86,7 +86,7 @@ Handy.
 - [x] Schritt 9 – Notizen, „Tagebuch“, neues Aussehen (28.11.2026):
       Reiter „Heute“ heißt jetzt „Tagebuch“ (Adresse bleibt `#heute`).
       Neuer Reiter „Notizen“ (`js/notizen.js`, `js/notizen-daten.js`): neue Notiz
-      mit Text, „von“ (Kürzel) und „wichtig“; Liste neueste oben; Suche (Umlaute
+      mit Text, „von“ (Kürzel) und „wichtig“ (in 9b wieder entfernt); Liste neueste oben; Suche (Umlaute
       egal, kurze Wörter nur am Wortanfang); Filter „Nur wichtige“; Bearbeiten
       und Löschen (mit Rückfrage und Schutz vor Überschreiben). Eine Datei pro
       Notiz unter `notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md`. `loescheDatei` in
@@ -95,6 +95,13 @@ Handy.
       (anlegen, leere Notiz, eingeschleuster HTML-Code nur als Text, Kopfzeilen-
       Trick im „von“-Feld abgefangen, Bearbeiten mit Konflikt, Löschen, Suche,
       Handy-Ansicht mit 5 Reitern). Hochgeladen (v5 live).
+
+- [x] Schritt 9b – Vereinfacht (28.11.2026): Kürzel im Reiter „Wissen“ entfernt
+      (kein Kürzelfeld, keine Abzeichen, Überschrift nur aus dem Titel; ein
+      vorhandenes `kuerzel:` bleibt in der Datei). Notizen nur noch Textfeld
+      und Liste: „von“, „wichtig“ und Suche/Filter entfernt (vorhandene Angaben
+      bleiben beim Bearbeiten in der Datei). Service Worker → `v6`. Getestet
+      mit nachgespielten Antworten. **Noch nicht hochgeladen.**
 
 ## Als Nächstes
 

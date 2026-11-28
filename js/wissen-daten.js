@@ -2,7 +2,9 @@
 //
 // Eine Wissensseite im Programm ist ein einfaches Objekt:
 //   { titel: "Grenzherstellung", kuerzel: "GH", reihenfolge: 2, inhalt: "## …" }
-// kuerzel und reihenfolge sind freiwillig ("" bzw. null).
+// kuerzel und reihenfolge sind freiwillig ("" bzw. null). Das Kürzel wird seit
+// 28.11.2026 nicht mehr angezeigt oder abgefragt; steht es noch in einer Datei,
+// bleibt es dort beim Speichern unverändert erhalten.
 // In GitHub liegt sie als Textdatei, z. B. wissen/aussendienst/gh.md:
 //
 //   ---
@@ -11,7 +13,7 @@
 //   reihenfolge: 2
 //   ---
 //
-//   # GH – Grenzherstellung
+//   # Grenzherstellung
 //
 //   ## Vermarkungsarten
 //   …
@@ -19,15 +21,15 @@
 //   ## Besondere Fälle
 //
 // "inhalt" ist alles unter der Hauptüberschrift (#). Die Hauptüberschrift
-// selbst wird beim Speichern aus Kürzel und Titel neu gebildet.
+// selbst wird beim Speichern aus dem Titel neu gebildet.
 
 // Die Bereiche im Reiter „Wissen“ = die Unterordner von wissen/.
 // Außendienst und Innendienst sind zwei getrennte Bäume mit je einer Seite pro
-// Auftragsart. Kürzel sind freiwillig (z. B. „Punkt-Codes“ hat keins).
+// Auftragsart.
 export const BEREICHE = [
-  { ordner: 'aussendienst', titel: 'Außendienst', mitKuerzel: true },
-  { ordner: 'innendienst', titel: 'Innendienst', mitKuerzel: true },
-  { ordner: 'allgemeines', titel: 'Allgemeines', mitKuerzel: false },
+  { ordner: 'aussendienst', titel: 'Außendienst' },
+  { ordner: 'innendienst', titel: 'Innendienst' },
+  { ordner: 'allgemeines', titel: 'Allgemeines' },
 ];
 
 const MUSTER_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -95,10 +97,9 @@ function einzeilig(text) {
   return String(text || '').replace(/\s+/g, ' ').trim();
 }
 
+// Überschrift einer Seite = nur der Titel (ohne Kürzel)
 export function hauptueberschrift(seite) {
-  const titel = einzeilig(seite.titel);
-  const kuerzel = einzeilig(seite.kuerzel);
-  return kuerzel ? kuerzel + ' – ' + titel : titel;
+  return einzeilig(seite.titel);
 }
 
 // Wissensseite → Markdown-Text für die Datei

@@ -158,47 +158,47 @@ ankunft_buero: 16:45
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
 
-Notizen (Reiter „Notizen“, eine Liste ohne Ordner): eine Datei pro Notiz unter
+Notizen (Reiter „Notizen“: nur ein Textfeld und die Liste, neueste oben – ohne
+Ordner, ohne „von“, ohne „wichtig“, ohne Suche): eine Datei pro Notiz unter
 `notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md` (lokale Zeit, mit Sekunden).
 
 ```markdown
 ---
 erstellt: 2026-11-28 18:42
-von: AB
-wichtig: ja
 ---
 
 Text der Notiz …
 ```
 
-- `von` (Kürzel, max. 10 Zeichen, ohne `:` und Zeilenumbruch) und `wichtig`
-  sind freiwillig; fehlen sie, fehlt die Zeile.
+- Ältere Notizen können noch `von:` und `wichtig:` haben. Die App zeigt sie
+  nicht an, schreibt sie beim Bearbeiten aber unverändert wieder mit.
 - Commit-Nachricht: `Notiz JJJJ-MM-TT SS:MM` bzw. `… aktualisiert` bzw.
   `… gelöscht`.
 
 Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Name nur
 `a-z`, `0-9`, `-` (z. B. `gh.md`). Bereiche: `aussendienst` und `innendienst`
 (zwei getrennte Bäume, je eine Seite pro Auftragsart, z. B.
-`wissen/aussendienst/top.md`, dazu Seiten ohne Kürzel wie „Punkt-Codes“) und
+`wissen/aussendienst/top.md`, dazu weitere Seiten wie „Punkt-Codes“) und
 `allgemeines`.
 
 ```markdown
 ---
 titel: Grenzherstellung
-kuerzel: GH
 reihenfolge: 2
 ---
 
-# GH – Grenzherstellung
+# Grenzherstellung
 
 ## (freie Zwischenüberschriften)
 
 ## Besondere Fälle
 ```
 
-- `kuerzel` und `reihenfolge` sind freiwillig (nur Außen-/Innendienst haben ein
-  Kürzelfeld). Sortiert wird nach `reihenfolge`, dann Kürzel/Titel.
-- Die `#`-Überschrift wird beim Speichern aus Kürzel und Titel neu gebildet.
+- **Keine Kürzel mehr** in der App (entschieden am 28.11.2026): kein Kürzelfeld,
+  keine Kürzel-Abzeichen. Ältere Dateien mit `kuerzel:` behalten die Zeile beim
+  Speichern, angezeigt wird sie nicht. Dateiname neuer Seiten aus dem Titel.
+- `reihenfolge` ist freiwillig. Sortiert wird nach `reihenfolge`, dann Titel.
+- Die `#`-Überschrift wird beim Speichern aus dem Titel neu gebildet.
 - Neue Seiten: Außen-/Innendienst mit `## Besondere Fälle` (immer ganz unten),
   Allgemeines mit `## Notizen`.
 - Wo neu zugeordnete Notizen gespeichert werden (oben in der Seite oder eigener

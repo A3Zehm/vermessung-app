@@ -447,43 +447,6 @@ textarea {
 }
 
 /* ---------- Notizen ---------- */
-/* Ankreuzfeld mit großer Tippfläche (ganze Zeile antippbar) */
-.formular .ankreuzen,
-.ankreuzen {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  margin: 12px 0 0;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ankreuzen input {
-  width: 24px;
-  height: 24px;
-  min-height: 0;
-  margin: 0;
-  accent-color: var(--akzent);
-  flex: 0 0 auto;
-}
-
-.notiz-filter .filterzeile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.notiz-filter .ankreuzen {
-  margin-top: 4px;
-}
-
-#notiz-von {
-  max-width: 180px;
-}
-
 .notiz-anzahl {
   margin: 4px 4px 10px;
 }
@@ -496,20 +459,6 @@ textarea {
 
 .notiz-text {
   margin-top: 8px;
-}
-
-.notiz-wichtig {
-  border-left: 4px solid var(--warnung);
-}
-
-.abzeichen-von {
-  background: var(--akzent-zart);
-  color: var(--akzent);
-}
-
-.abzeichen-wichtig {
-  background: rgba(227, 179, 65, 0.16);
-  color: var(--warnung);
 }
 
 .knopfreihe-klein {
@@ -525,16 +474,6 @@ textarea {
   border-color: var(--flaeche-hell);
   background: transparent;
   color: var(--schlecht);
-}
-
-/* Nur für Vorleseprogramme sichtbar */
-.unsichtbar {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* ---------- Reiterleiste unten ---------- */
