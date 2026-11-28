@@ -16,7 +16,7 @@
 // WICHTIG beim Weiterbauen: Neue Dateien unten in APP_DATEIEN eintragen und
 // die VERSION erhöhen.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE_NAME = 'digitaler-kollege-' + VERSION;
 
 const APP_DATEIEN = [

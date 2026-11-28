@@ -2,7 +2,7 @@
 //
 // Zwei Ansichten, gesteuert über die Adresse:
 //   #wissen                      → Übersicht aller Seiten, nach Bereichen
-//   #wissen/auftragsarten/gh     → eine einzelne Seite (ansehen und bearbeiten)
+//   #wissen/aussendienst/gh      → eine einzelne Seite (ansehen und bearbeiten)
 // So funktioniert auch der Zurück-Knopf des Handys.
 //
 // Die Seiten liegen als Markdown-Dateien im privaten Daten-Repository unter
@@ -62,7 +62,7 @@ function passeHoeheAn(feld) {
 
 // ---------- Adresse auswerten ----------
 
-// "#wissen/auftragsarten/gh" → { ordner: "auftragsarten", name: "gh" }
+// "#wissen/aussendienst/gh" → { ordner: "aussendienst", name: "gh" }
 // "#wissen" → { uebersicht: true }; andere Reiter → null
 function leseAdresse() {
   const teile = location.hash.slice(1).split('/');
@@ -104,8 +104,16 @@ async function ladeAlleSeiten(zugang) {
     .map((datei) => ({ ...datei.ort, pfad: datei.pfad, ...zwischenspeicher.get(datei.pfad) }));
 }
 
-function sortierschluessel(eintrag) {
-  return (eintrag.seite.kuerzel || eintrag.seite.titel).toLocaleLowerCase('de');
+// Erst nach „reihenfolge“ (Seiten ohne Angabe ans Ende), dann nach Kürzel bzw. Titel
+function vergleicheSeiten(a, b) {
+  const ra = a.seite.reihenfolge ?? Infinity;
+  const rb = b.seite.reihenfolge ?? Infinity;
+  if (ra !== rb) {
+    return ra - rb;
+  }
+  const na = (a.seite.kuerzel || a.seite.titel).toLocaleLowerCase('de');
+  const nb = (b.seite.kuerzel || b.seite.titel).toLocaleLowerCase('de');
+  return na.localeCompare(nb, 'de');
 }
 
 function baueUebersicht(seiten) {
@@ -116,7 +124,7 @@ function baueUebersicht(seiten) {
 
     const inBereich = seiten
       .filter((eintrag) => eintrag.ordner === bereich.ordner)
-      .sort((a, b) => sortierschluessel(a).localeCompare(sortierschluessel(b), 'de'));
+      .sort(vergleicheSeiten);
 
     if (inBereich.length === 0) {
       block.append(neu('p', 'hinweis klein', 'Noch keine Seiten. Tippe oben auf „+ Neue Seite“.'));
@@ -311,6 +319,7 @@ async function speichereSeite(ereignis) {
   const seite = {
     titel: el.bearbTitel.value.trim(),
     kuerzel: bereichNach(aktuell.ordner).mitKuerzel ? el.bearbKuerzel.value.trim() : '',
+    reihenfolge: aktuell.seite.reihenfolge, // bleibt, wie sie war
     inhalt: el.bearbInhalt.value,
   };
   if (!seite.titel) {
@@ -394,7 +403,7 @@ async function legeSeiteAn(ereignis) {
     el.neuTitel.focus();
     return;
   }
-  // Dateiname: bei Auftragsarten aus dem Kürzel (gh.md), sonst aus dem Titel
+  // Dateiname: aus dem Kürzel, wenn es eines gibt (gh.md), sonst aus dem Titel
   const name = nameAusText(kuerzel || titel);
   if (!name) {
     melde(el.neuMeldung, 'Bitte Buchstaben oder Ziffern im ' + (kuerzel ? 'Kürzel' : 'Titel') + ' verwenden.', 'schlecht');

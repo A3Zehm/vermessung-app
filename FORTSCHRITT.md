@@ -73,6 +73,14 @@ Handy.
       Konflikt, neue Seite, doppelte Seite, ungültige Adresse, Handy-Ansicht).
       Startinhalt aus dem eigenen Glossar-Entwurf liegt vorbereitet bereit
       (kommt ins private Daten-Repo, nicht hierher).
+- [x] Schritt 8b – Wissen auf zwei Bäume umgebaut (28.11.2026): Bereiche
+      `aussendienst`, `innendienst`, `allgemeines`; Kürzel freiwillig; neue
+      Kopfangabe `reihenfolge` (Sortierung); neue Seiten enden mit
+      „Besondere Fälle“. Service Worker → `v4`. Getestet mit nachgespielten
+      Antworten (Reihenfolge, Seiten ohne Kürzel, alter Bereich wird ignoriert,
+      `reihenfolge` bleibt beim Speichern, eingeschleustes `<script>` nur als
+      Text, Handy-Ansicht). Startseiten (9 Auftragsarten je Baum + Geograf +
+      Allgemeines) neu vorbereitet.
 
 ## Als Nächstes
 

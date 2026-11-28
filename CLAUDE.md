@@ -158,37 +158,32 @@ ankunft_buero: 16:45
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
 
 Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Name nur
-`a-z`, `0-9`, `-` (z. B. `gh.md`).
-
-> **Zielbild (entschieden am 28.11.2026), Code noch anpassen:** Bereiche
-> `aussendienst`, `innendienst` (je eine Seite pro Auftragsart, z. B.
-> `wissen/aussendienst/top.md`) und `allgemeines`. Die Abschnitte „Außendienst“
-> und „Innendienst“ innerhalb einer Seite entfallen dann; neu ist „Besondere Fälle“
-> als letzter Abschnitt. Wo die neu zugeordneten Notizen gespeichert werden (in der
-> Seite oder in einem eigenen Ordner), ist noch offen. Der folgende Abschnitt
-> beschreibt den **bisherigen** Stand (`auftragsarten`/`allgemeines`).
+`a-z`, `0-9`, `-` (z. B. `gh.md`). Bereiche: `aussendienst` und `innendienst`
+(zwei getrennte Bäume, je eine Seite pro Auftragsart, z. B.
+`wissen/aussendienst/top.md`, dazu Seiten ohne Kürzel wie „Punkt-Codes“) und
+`allgemeines`.
 
 ```markdown
 ---
 titel: Grenzherstellung
 kuerzel: GH
+reihenfolge: 2
 ---
 
 # GH – Grenzherstellung
 
-## Worum geht es?
+## (freie Zwischenüberschriften)
 
-## Außendienst
-
-## Innendienst
-
-## Worauf muss ich achten?
-
-## Neu einsortiert
+## Besondere Fälle
 ```
 
-- `kuerzel` nur bei Auftragsarten. Die `#`-Überschrift wird beim Speichern aus
-  Kürzel und Titel neu gebildet. Allgemeine Seiten starten mit `## Notizen`.
+- `kuerzel` und `reihenfolge` sind freiwillig (nur Außen-/Innendienst haben ein
+  Kürzelfeld). Sortiert wird nach `reihenfolge`, dann Kürzel/Titel.
+- Die `#`-Überschrift wird beim Speichern aus Kürzel und Titel neu gebildet.
+- Neue Seiten: Außen-/Innendienst mit `## Besondere Fälle` (immer ganz unten),
+  Allgemeines mit `## Notizen`.
+- Wo neu zugeordnete Notizen gespeichert werden (oben in der Seite oder eigener
+  Ordner), ist noch offen – wird beim Schritt „Einsortieren“ entschieden.
 - Anzeige nur über `zerlegeInhalt` (Überschriften `##`/`###`, Punkte `-` mit
   Einrückung, Absätze) und `createElement`/`textContent`.
 - Commit-Nachricht: `Wissen: <Überschrift>` bzw. `… aktualisiert` bzw.

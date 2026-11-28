@@ -17,10 +17,10 @@ const SEITEN = ['heute', 'verlauf', 'wissen', 'mehr'];
 const STANDARD_SEITE = 'heute';
 
 // Zeigt die Seite, die gerade in der Adresse steht (#heute, #verlauf, #wissen, #mehr).
-// Unterseiten wie "#wissen/auftragsarten/gh" gehören zur Seite „wissen“.
+// Unterseiten wie "#wissen/aussendienst/gh" gehören zur Seite „wissen“.
 function zeigeAktuelleSeite() {
   // location.hash ist z. B. "#verlauf" – das "#" schneiden wir ab,
-  // und von "wissen/auftragsarten/gh" zählt nur der erste Teil.
+  // und von "wissen/aussendienst/gh" zählt nur der erste Teil.
   let name = location.hash.slice(1).split('/')[0];
 
   // Unbekannte oder leere Marke? Dann die Startseite zeigen.

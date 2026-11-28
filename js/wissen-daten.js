@@ -1,35 +1,33 @@
 // wissen-daten.js – wandelt eine Wissensseite (Almanach) in Markdown um und zurück.
 //
 // Eine Wissensseite im Programm ist ein einfaches Objekt:
-//   { titel: "Grenzherstellung", kuerzel: "GH", inhalt: "## Worum geht es?\n…" }
-// In GitHub liegt sie als Textdatei, z. B. wissen/auftragsarten/gh.md:
+//   { titel: "Grenzherstellung", kuerzel: "GH", reihenfolge: 2, inhalt: "## …" }
+// kuerzel und reihenfolge sind freiwillig ("" bzw. null).
+// In GitHub liegt sie als Textdatei, z. B. wissen/aussendienst/gh.md:
 //
 //   ---
 //   titel: Grenzherstellung
 //   kuerzel: GH
+//   reihenfolge: 2
 //   ---
 //
 //   # GH – Grenzherstellung
 //
-//   ## Worum geht es?
+//   ## Vermarkungsarten
 //   …
+//
+//   ## Besondere Fälle
 //
 // "inhalt" ist alles unter der Hauptüberschrift (#). Die Hauptüberschrift
 // selbst wird beim Speichern aus Kürzel und Titel neu gebildet.
 
-// Die Bereiche im Reiter „Wissen“ = die Unterordner von wissen/
+// Die Bereiche im Reiter „Wissen“ = die Unterordner von wissen/.
+// Außendienst und Innendienst sind zwei getrennte Bäume mit je einer Seite pro
+// Auftragsart. Kürzel sind freiwillig (z. B. „Punkt-Codes“ hat keins).
 export const BEREICHE = [
-  { ordner: 'auftragsarten', titel: 'Auftragsarten', mitKuerzel: true },
+  { ordner: 'aussendienst', titel: 'Außendienst', mitKuerzel: true },
+  { ordner: 'innendienst', titel: 'Innendienst', mitKuerzel: true },
   { ordner: 'allgemeines', titel: 'Allgemeines', mitKuerzel: false },
-];
-
-// Jede Auftragsart-Seite hat dieselben Abschnitte (Almanach).
-export const ABSCHNITTE_AUFTRAGSART = [
-  'Worum geht es?',
-  'Außendienst',
-  'Innendienst',
-  'Worauf muss ich achten?',
-  'Neu einsortiert',
 ];
 
 const MUSTER_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -40,7 +38,7 @@ export function bereichNach(ordner) {
 
 // ---------- Pfade ----------
 
-// Erkennt Wissensseiten: "wissen/auftragsarten/gh.md" → { ordner: "auftragsarten", name: "gh" }.
+// Erkennt Wissensseiten: "wissen/aussendienst/gh.md" → { ordner: "aussendienst", name: "gh" }.
 // Andere Dateien ergeben null.
 export function seiteAusPfad(pfad) {
   const teile = /^wissen\/([a-z]+)\/([a-z0-9-]+)\.md$/.exec(pfad);
@@ -50,7 +48,7 @@ export function seiteAusPfad(pfad) {
   return { ordner: teile[1], name: teile[2] };
 }
 
-// { ordner, name } → "wissen/auftragsarten/gh.md" (mit Prüfung, damit kein seltsamer Pfad entsteht)
+// { ordner, name } → "wissen/aussendienst/gh.md" (mit Prüfung, damit kein seltsamer Pfad entsteht)
 export function pfadFuerSeite(ordner, name) {
   if (!bereichNach(ordner) || !MUSTER_NAME.test(name)) {
     throw new Error('Ungültiger Seitenname: ' + ordner + '/' + name);
@@ -58,7 +56,7 @@ export function pfadFuerSeite(ordner, name) {
   return 'wissen/' + ordner + '/' + name + '.md';
 }
 
-// Macht aus einem Titel einen Dateinamen: "Grobabsteckung (GAB)" → "grobabsteckung-gab"
+// Macht aus einem Titel einen Dateinamen: "Digital-Nivellement" → "digital-nivellement"
 export function nameAusText(text) {
   return String(text || '')
     .toLowerCase()
@@ -74,12 +72,20 @@ export function nameAusText(text) {
 
 // ---------- Vorlagen ----------
 
-// Inhalt einer neuen, leeren Seite
+// Inhalt einer neuen, leeren Seite. In den Bäumen Außendienst und Innendienst
+// steht ganz unten immer „Besondere Fälle“ („Was tun, wenn …“); die übrigen
+// Zwischenüberschriften legst du selbst an.
 export function vorlageInhalt(ordner) {
-  if (ordner === 'auftragsarten') {
-    return ABSCHNITTE_AUFTRAGSART.map((abschnitt) => '## ' + abschnitt + '\n\n').join('').trim() + '\n';
+  if (ordner === 'aussendienst' || ordner === 'innendienst') {
+    return '## Besondere Fälle\n';
   }
   return '## Notizen\n';
+}
+
+// Reihenfolge: ganze Zahl ab 1, sonst null (= keine Angabe, kommt ans Ende)
+export function leseReihenfolge(wert) {
+  const text = String(wert === null || wert === undefined ? '' : wert).trim();
+  return /^\d{1,3}$/.test(text) && Number(text) > 0 ? Number(text) : null;
 }
 
 // ---------- Markdown schreiben ----------
@@ -101,6 +107,10 @@ export function erzeugeSeite(seite) {
   if (einzeilig(seite.kuerzel)) {
     zeilen.push('kuerzel: ' + einzeilig(seite.kuerzel));
   }
+  const reihenfolge = leseReihenfolge(seite.reihenfolge);
+  if (reihenfolge !== null) {
+    zeilen.push('reihenfolge: ' + reihenfolge);
+  }
   zeilen.push('---', '', '# ' + hauptueberschrift(seite), '');
   const inhalt = String(seite.inhalt || '').replace(/\r\n?/g, '\n').trim();
   if (inhalt) {
@@ -118,18 +128,25 @@ function ohneAnfuehrungszeichen(wert) {
 // Markdown-Text aus der Datei → Wissensseite.
 // "ersatzTitel" wird genommen, wenn die Datei keinen Titel hat (z. B. von Hand angelegt).
 export function leseSeite(text, ersatzTitel) {
-  const seite = { titel: '', kuerzel: '', inhalt: '' };
+  const seite = { titel: '', kuerzel: '', reihenfolge: null, inhalt: '' };
   let inhalt = String(text || '').replace(/\r\n?/g, '\n');
 
   const kopf = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(inhalt);
   if (kopf) {
     for (const zeile of kopf[1].split('\n')) {
       const teil = /^([a-z_]+):(.*)$/.exec(zeile);
-      if (teil && teil[1] === 'titel') {
-        seite.titel = ohneAnfuehrungszeichen(teil[2]);
+      if (!teil) {
+        continue;
       }
-      if (teil && teil[1] === 'kuerzel') {
-        seite.kuerzel = ohneAnfuehrungszeichen(teil[2]);
+      const wert = ohneAnfuehrungszeichen(teil[2]);
+      if (teil[1] === 'titel') {
+        seite.titel = wert;
+      }
+      if (teil[1] === 'kuerzel') {
+        seite.kuerzel = wert;
+      }
+      if (teil[1] === 'reihenfolge') {
+        seite.reihenfolge = leseReihenfolge(wert);
       }
     }
     inhalt = inhalt.slice(kopf[0].length);
