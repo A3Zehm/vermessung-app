@@ -6,6 +6,7 @@
 // Inhalt:
 //   ---
 //   erstellt: 2026-11-28 18:42
+//   zugeordnet: wissen/aussendienst/top.md   ← erst nach „Zuordnen“
 //   (ältere Notizen können noch „von:“ und „wichtig:“ haben – das bleibt erhalten)
 //   ---
 //
@@ -14,6 +15,7 @@
 // Keine HTML-Anzeige: Der Text wird später nur mit textContent gezeigt.
 
 import { istGueltigesDatum } from './tagebuch.js';
+import { seiteAusPfad } from './wissen-daten.js';
 
 // Erkennt Notiz-Dateien und prüft Ordner und Namen.
 // "notizen/2026/11/2026-11-28-184205.md" → { pfad, kennung: "2026-11-28-184205", datum: "2026-11-28" }
@@ -62,6 +64,9 @@ export function erzeugeNotiz(notiz) {
   if (notiz.wichtig) {
     zeilen.push('wichtig: ja');
   }
+  if (notiz.zugeordnet && seiteAusPfad(notiz.zugeordnet)) {
+    zeilen.push('zugeordnet: ' + notiz.zugeordnet);
+  }
   zeilen.push('---', '', String(notiz.text || '').replace(/\r\n?/g, '\n').trim(), '');
   return zeilen.join('\n');
 }
@@ -73,7 +78,7 @@ function ohneAnfuehrungszeichen(wert) {
 // Markdown-Text aus der Datei → Notiz { erstellt, von, wichtig, text }
 // "ersatzErstellt" gilt, wenn die Datei (z. B. von Hand angelegt) keinen Zeitpunkt hat.
 export function leseNotiz(text, ersatzErstellt = '') {
-  const notiz = { erstellt: ersatzErstellt, von: '', wichtig: false, text: '' };
+  const notiz = { erstellt: ersatzErstellt, von: '', wichtig: false, zugeordnet: '', text: '' };
   let rest = String(text || '').replace(/\r\n?/g, '\n');
 
   const kopf = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(rest);
@@ -89,6 +94,9 @@ export function leseNotiz(text, ersatzErstellt = '') {
       }
       if (teil[1] === 'von') {
         notiz.von = sauberesKuerzel(wert);
+      }
+      if (teil[1] === 'zugeordnet' && seiteAusPfad(wert)) {
+        notiz.zugeordnet = wert; // nur ein gültiger Pfad einer Wissensseite
       }
       if (teil[1] === 'wichtig') {
         notiz.wichtig = /^(ja|true|1)$/i.test(wert);

@@ -23,19 +23,79 @@
 // "inhalt" ist alles unter der Hauptüberschrift (#). Die Hauptüberschrift
 // selbst wird beim Speichern aus dem Titel neu gebildet.
 
-// Die Bereiche im Reiter „Wissen“ = die Unterordner von wissen/.
-// Außendienst und Innendienst sind zwei getrennte Bäume mit je einer Seite pro
-// Auftragsart.
-export const BEREICHE = [
-  { ordner: 'aussendienst', titel: 'Außendienst' },
-  { ordner: 'innendienst', titel: 'Innendienst' },
-  { ordner: 'allgemeines', titel: 'Allgemeines' },
+// Die Bereiche im Reiter „Wissen“ = die Unterordner von wissen/. Man kann
+// beliebig viele eigene Bereiche anlegen. Ein Bereich kann eine kleine Datei
+// wissen/<ordner>/_bereich.md mit seinem Namen haben:
+//
+//   ---
+//   titel: Glossar
+//   ---
+//
+// Diese drei Bereiche gibt es immer (auch ohne _bereich.md):
+export const STANDARD_BEREICHE = [
+  { ordner: 'aussendienst', titel: 'Außendienst', reihenfolge: 1 },
+  { ordner: 'innendienst', titel: 'Innendienst', reihenfolge: 2 },
+  { ordner: 'allgemeines', titel: 'Allgemeines', reihenfolge: 3 },
 ];
 
 const MUSTER_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function bereichNach(ordner) {
-  return BEREICHE.find((bereich) => bereich.ordner === ordner) || null;
+export function istGueltigerName(name) {
+  return MUSTER_NAME.test(name);
+}
+
+// Name eines Bereichs, wenn er keine _bereich.md hat
+export function standardTitel(ordner) {
+  const bekannt = STANDARD_BEREICHE.find((bereich) => bereich.ordner === ordner);
+  if (bekannt) {
+    return bekannt.titel;
+  }
+  const text = ordner.replace(/-/g, ' ');
+  return text.charAt(0).toLocaleUpperCase('de') + text.slice(1);
+}
+
+// "wissen/glossar/_bereich.md" → "glossar"; andere Dateien → null
+export function bereichAusPfad(pfad) {
+  const teile = /^wissen\/([a-z0-9-]+)\/_bereich\.md$/.exec(pfad);
+  return teile && MUSTER_NAME.test(teile[1]) ? teile[1] : null;
+}
+
+export function pfadFuerBereich(ordner) {
+  if (!MUSTER_NAME.test(ordner)) {
+    throw new Error('Ungültiger Bereichsname: ' + ordner);
+  }
+  return 'wissen/' + ordner + '/_bereich.md';
+}
+
+export function erzeugeBereich(bereich) {
+  const zeilen = ['---', 'titel: ' + einzeilig(bereich.titel)];
+  const reihenfolge = leseReihenfolge(bereich.reihenfolge);
+  if (reihenfolge !== null) {
+    zeilen.push('reihenfolge: ' + reihenfolge);
+  }
+  zeilen.push('---', '');
+  return zeilen.join('\n');
+}
+
+// Liest titel und reihenfolge aus einer _bereich.md
+export function leseBereich(text, ordner) {
+  const bereich = { ordner, titel: '', reihenfolge: null };
+  const kopf = /^---\n([\s\S]*?)\n---/.exec(String(text || '').replace(/\r\n?/g, '\n'));
+  if (kopf) {
+    for (const zeile of kopf[1].split('\n')) {
+      const teil = /^([a-z_]+):(.*)$/.exec(zeile);
+      if (teil && teil[1] === 'titel') {
+        bereich.titel = ohneAnfuehrungszeichen(teil[2]);
+      }
+      if (teil && teil[1] === 'reihenfolge') {
+        bereich.reihenfolge = leseReihenfolge(teil[2]);
+      }
+    }
+  }
+  if (!bereich.titel) {
+    bereich.titel = standardTitel(ordner);
+  }
+  return bereich;
 }
 
 // ---------- Pfade ----------
@@ -43,8 +103,8 @@ export function bereichNach(ordner) {
 // Erkennt Wissensseiten: "wissen/aussendienst/gh.md" → { ordner: "aussendienst", name: "gh" }.
 // Andere Dateien ergeben null.
 export function seiteAusPfad(pfad) {
-  const teile = /^wissen\/([a-z]+)\/([a-z0-9-]+)\.md$/.exec(pfad);
-  if (!teile || !bereichNach(teile[1]) || !MUSTER_NAME.test(teile[2])) {
+  const teile = /^wissen\/([a-z0-9-]+)\/([a-z0-9-]+)\.md$/.exec(pfad);
+  if (!teile || !MUSTER_NAME.test(teile[1]) || !MUSTER_NAME.test(teile[2])) {
     return null;
   }
   return { ordner: teile[1], name: teile[2] };
@@ -52,7 +112,7 @@ export function seiteAusPfad(pfad) {
 
 // { ordner, name } → "wissen/aussendienst/gh.md" (mit Prüfung, damit kein seltsamer Pfad entsteht)
 export function pfadFuerSeite(ordner, name) {
-  if (!bereichNach(ordner) || !MUSTER_NAME.test(name)) {
+  if (!MUSTER_NAME.test(ordner) || !MUSTER_NAME.test(name)) {
     throw new Error('Ungültiger Seitenname: ' + ordner + '/' + name);
   }
   return 'wissen/' + ordner + '/' + name + '.md';

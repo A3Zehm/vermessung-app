@@ -1,30 +1,23 @@
 // notizen.js – der Reiter „Notizen“: eine Liste, neueste oben.
 //
-// Oben das Formular für eine neue Notiz (nur Text),
-// darunter die Notizen als Karten. Die Liste lädt bei jedem Öffnen des Reiters neu.
-// Jede Notiz kann bearbeitet oder gelöscht werden.
+// Oben das Feld für eine neue Notiz, darunter alle Notizen, die noch keiner
+// Wissensseite zugeordnet sind. Jede Notiz kann man
+//  - „Zuordnen“: eine Wissensseite wählen → die Notiz verschwindet hier und steht
+//    auf der Seite oben bei den neuen Notizen, bis sie eingearbeitet ist;
+//  - „Löschen“.
+// Die Liste lädt bei jedem Öffnen des Reiters neu (nur geänderte Notizen).
 //
 // Die Notizen liegen im privaten Daten-Repository unter
 // notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md (Aufbau siehe notizen-daten.js).
-// Später werden sie einer Almanach-Seite zugeordnet („So wächst das Wissen“).
 
 import { ladeZugang } from './einstellungen.js';
-import { ladeDateibaum, ladeDatei, speichereDatei, loescheDatei } from './github.js';
+import { ladeDateibaum, ladeDatei, speichereDatei } from './github.js';
 import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
-import {
-  notizAusPfad,
-  neueKennung,
-  erzeugeNotiz,
-  leseNotiz,
-  zeitpunktDeutsch,
-} from './notizen-daten.js';
+import { neueKennung, erzeugeNotiz, leseNotiz, zeitpunktDeutsch } from './notizen-daten.js';
+import { ladeAlleNotizen, alleNotizen, merkeNotiz, ordneZu, entferneNotiz } from './notizen-laden.js';
+import { ladeSeitenAuswahl } from './wissen.js';
 
-// Bereits geladene Notizen: Pfad → { sha, notiz }. Eine Datei wird nur neu
-// geladen, wenn sich ihr sha (ihre Versionskennung) geändert hat.
-const zwischenspeicher = new Map();
-
-let alle = []; //            Alle Notizen: [{ pfad, kennung, sha, notiz }], neueste zuerst
-let bearbeite = null; //     Die Notiz, die gerade im Formular bearbeitet wird (sonst null = neue Notiz)
+let auswahl = []; //         Wissensseiten zum Zuordnen: [{ bereich, seiten: [{ pfad, titel }] }]
 let ladeNummer = 0; //       Schutz vor veralteten Antworten bei schnellem Neuladen
 
 const el = {};
@@ -56,93 +49,140 @@ function istSichtbar() {
   return location.hash === '#notizen';
 }
 
-function hatUngespeichertes() {
-  if (bearbeite) {
-    return el.text.value.trim() !== bearbeite.notiz.text;
-  }
-  return el.text.value.trim() !== '';
+// Gibt es die Seite, der eine Notiz zugeordnet ist? (Sonst bleibt sie hier sichtbar.)
+function seiteGibtEs(pfad) {
+  return auswahl.some((gruppe) => gruppe.seiten.some((seite) => seite.pfad === pfad));
 }
 
-// ---------- Liste laden und anzeigen ----------
-
-async function ladeAlleNotizen(zugang) {
-  const dateien = (await ladeDateibaum(zugang))
-    .map((datei) => ({ sha: datei.sha, ort: notizAusPfad(datei.pfad) }))
-    .filter((datei) => datei.ort !== null);
-
-  await Promise.all(
-    dateien.map(async (datei) => {
-      const bekannt = zwischenspeicher.get(datei.ort.pfad);
-      if (bekannt && bekannt.sha === datei.sha) {
-        return;
-      }
-      const geladen = await ladeDatei(zugang, datei.ort.pfad);
-      if (geladen) {
-        zwischenspeicher.set(datei.ort.pfad, { sha: geladen.sha, notiz: leseNotiz(geladen.text, ersatzZeit(datei.ort.kennung)) });
-      }
-    }),
-  );
-
-  // Gelöschte Dateien auch aus dem Zwischenspeicher nehmen
-  const vorhanden = new Set(dateien.map((datei) => datei.ort.pfad));
-  for (const pfad of zwischenspeicher.keys()) {
-    if (!vorhanden.has(pfad)) {
-      zwischenspeicher.delete(pfad);
+function titelVon(pfad) {
+  for (const gruppe of auswahl) {
+    const seite = gruppe.seiten.find((eintrag) => eintrag.pfad === pfad);
+    if (seite) {
+      return gruppe.bereich + ' → ' + seite.titel;
     }
   }
-  return alleAusZwischenspeicher();
+  return '';
 }
 
-// "2026-11-28-184205" → "2026-11-28 18:42" (falls die Datei keinen Zeitpunkt im Kopf hat)
-function ersatzZeit(kennung) {
-  return kennung.slice(0, 10) + ' ' + kennung.slice(11, 13) + ':' + kennung.slice(13, 15);
+// Notizen, die hier im Reiter stehen: noch nicht (gültig) zugeordnet
+function offeneNotizen() {
+  return alleNotizen().filter((eintrag) => !eintrag.notiz.zugeordnet || !seiteGibtEs(eintrag.notiz.zugeordnet));
 }
 
-function alleAusZwischenspeicher() {
-  return [...zwischenspeicher.entries()]
-    .map(([pfad, eintrag]) => ({ ...notizAusPfad(pfad), ...eintrag }))
-    .sort((a, b) => (a.kennung < b.kennung ? 1 : a.kennung > b.kennung ? -1 : 0)); // neueste zuerst
-}
+// ---------- Liste anzeigen ----------
 
 function baueKarte(eintrag) {
-  const { notiz } = eintrag;
   const karte = neu('article', 'karte notiz');
-
-  const kopf = neu('div', 'eintrag-kopf');
-  kopf.append(neu('span', 'notiz-zeit', zeitpunktDeutsch(notiz.erstellt)));
-  karte.append(kopf);
-
-  karte.append(neu('p', 'eintrag-text notiz-text', notiz.text || '(leer)'));
+  karte.append(neu('p', 'notiz-zeit', zeitpunktDeutsch(eintrag.notiz.erstellt)));
+  karte.append(neu('p', 'eintrag-text notiz-text', eintrag.notiz.text || '(leer)'));
 
   const reihe = neu('div', 'knopfreihe knopfreihe-klein');
-  const bearbeiten = neu('button', 'knopf knopf-zweit knopf-klein', 'Bearbeiten');
-  bearbeiten.type = 'button';
-  bearbeiten.addEventListener('click', () => starteBearbeiten(eintrag));
+  const zuordnen = neu('button', 'knopf knopf-klein', 'Zuordnen');
+  zuordnen.type = 'button';
   const loeschen = neu('button', 'knopf knopf-leise knopf-klein', 'Löschen');
   loeschen.type = 'button';
-  loeschen.addEventListener('click', () => loescheNotiz(eintrag));
-  reihe.append(bearbeiten, loeschen);
+  loeschen.addEventListener('click', () => loescheNotiz(eintrag, loeschen));
+  reihe.append(zuordnen, loeschen);
   karte.append(reihe);
 
+  zuordnen.addEventListener('click', () => {
+    reihe.hidden = true;
+    karte.append(baueZuordnung(eintrag, () => {
+      reihe.hidden = false;
+    }));
+  });
   return karte;
+}
+
+// Auswahl „Welche Wissensseite?“ direkt in der Karte
+function baueZuordnung(eintrag, abbrechen) {
+  const bereich = neu('div', 'zuordnung');
+
+  if (auswahl.length === 0) {
+    bereich.append(neu('p', 'hinweis klein', 'Es gibt noch keine Wissensseiten. Lege zuerst im Reiter „Wissen“ eine an.'));
+    const ok = neu('button', 'knopf knopf-zweit knopf-klein', 'OK');
+    ok.type = 'button';
+    ok.addEventListener('click', () => {
+      bereich.remove();
+      abbrechen();
+    });
+    bereich.append(ok);
+    return bereich;
+  }
+
+  const id = 'zuordnung-' + eintrag.kennung;
+  const label = neu('label', 'zuordnung-label', 'Zu welcher Wissensseite gehört die Notiz?');
+  label.htmlFor = id;
+  const liste = neu('select');
+  liste.id = id;
+  const leer = neu('option', '', 'Seite wählen …');
+  leer.value = '';
+  liste.append(leer);
+  for (const gruppe of auswahl) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = gruppe.bereich;
+    for (const seite of gruppe.seiten) {
+      const option = neu('option', '', seite.titel);
+      option.value = seite.pfad;
+      optgroup.append(option);
+    }
+    liste.append(optgroup);
+  }
+
+  const reihe = neu('div', 'knopfreihe knopfreihe-klein');
+  const ok = neu('button', 'knopf knopf-klein', 'Zuordnen');
+  ok.type = 'button';
+  const weg = neu('button', 'knopf knopf-zweit knopf-klein', 'Abbrechen');
+  weg.type = 'button';
+  reihe.append(ok, weg);
+
+  weg.addEventListener('click', () => {
+    bereich.remove();
+    abbrechen();
+  });
+  ok.addEventListener('click', async () => {
+    const pfad = liste.value;
+    if (!pfad) {
+      liste.focus();
+      return;
+    }
+    const zugang = ladeZugang();
+    if (!zugang) {
+      return;
+    }
+    ok.disabled = true;
+    weg.disabled = true;
+    try {
+      const titel = titelVon(pfad);
+      await ordneZu(zugang, eintrag, pfad, titel);
+      zeigeListe();
+      zeigeMeldung(el.meldung, 'Zugeordnet zu ' + titel + ' ✓ – dort steht die Notiz jetzt oben.', 'gut');
+    } catch (fehler) {
+      ok.disabled = false;
+      weg.disabled = false;
+      zeigeMeldung(el.meldung, fehler.message, 'schlecht');
+    }
+  });
+
+  bereich.append(label, liste, reihe);
+  return bereich;
 }
 
 // Zeigt die Liste an (ohne neu zu laden).
 function zeigeListe() {
-  el.liste.replaceChildren(...alle.map(baueKarte));
-  versteckeMeldung(el.meldung);
+  const offen = offeneNotizen();
+  el.liste.replaceChildren(...offen.map(baueKarte));
 
-  if (alle.length === 0) {
-    el.anzahl.textContent = 'Noch keine Notizen. Deine erste Notiz erscheint hier.';
+  if (offen.length === 0) {
+    el.anzahl.textContent = 'Keine offenen Notizen. Neue Notizen erscheinen hier.';
   } else {
-    el.anzahl.textContent = alle.length === 1 ? '1 Notiz' : alle.length + ' Notizen';
+    el.anzahl.textContent = offen.length === 1 ? '1 Notiz zum Zuordnen' : offen.length + ' Notizen zum Zuordnen';
   }
 }
 
 async function ladeListe() {
   const zugang = ladeZugang();
   if (!zugang) {
-    alle = [];
     el.liste.replaceChildren();
     el.anzahl.textContent = '';
     zeigeMeldung(el.meldung, 'Noch kein GitHub-Zugang eingerichtet – siehe Reiter „Mehr“.', 'info');
@@ -150,15 +190,17 @@ async function ladeListe() {
   }
 
   const nummer = ++ladeNummer;
-  if (alle.length === 0) {
+  if (alleNotizen().length === 0) {
     zeigeMeldung(el.meldung, 'Lade deine Notizen …', 'info');
   }
   try {
-    const geladen = await ladeAlleNotizen(zugang);
+    const baum = await ladeDateibaum(zugang);
+    const [seiten] = await Promise.all([ladeSeitenAuswahl(zugang, baum), ladeAlleNotizen(zugang, baum)]);
     if (nummer !== ladeNummer) {
       return;
     }
-    alle = geladen;
+    auswahl = seiten;
+    versteckeMeldung(el.meldung);
     zeigeListe();
   } catch (fehler) {
     if (nummer === ladeNummer) {
@@ -167,39 +209,7 @@ async function ladeListe() {
   }
 }
 
-// ---------- Formular: neue Notiz oder bearbeiten ----------
-
-function leereFormular() {
-  bearbeite = null;
-  el.text.value = '';
-  el.textLabel.textContent = 'Neue Notiz';
-  el.knopfSpeichern.textContent = 'Notiz speichern';
-  el.knopfAbbrechen.hidden = true;
-  passeHoeheAn(el.text);
-}
-
-function starteBearbeiten(eintrag) {
-  if (hatUngespeichertes() && !confirm('Den Text im Formular verwerfen und diese Notiz bearbeiten?')) {
-    return;
-  }
-  bearbeite = eintrag;
-  el.text.value = eintrag.notiz.text;
-  el.textLabel.textContent = 'Notiz vom ' + zeitpunktDeutsch(eintrag.notiz.erstellt) + ' bearbeiten';
-  el.knopfSpeichern.textContent = 'Änderung speichern';
-  el.knopfAbbrechen.hidden = false;
-  versteckeMeldung(el.formularMeldung);
-  passeHoeheAn(el.text);
-  el.formular.scrollIntoView({ block: 'start' });
-  el.text.focus(); // läuft direkt im Tipp-Ereignis → iPhone öffnet die Tastatur
-}
-
-function brichBearbeitenAb() {
-  if (hatUngespeichertes() && !confirm('Deine Änderungen an dieser Notiz verwerfen?')) {
-    return;
-  }
-  leereFormular();
-  versteckeMeldung(el.formularMeldung);
-}
+// ---------- Neue Notiz ----------
 
 async function speichereNotiz(ereignis) {
   ereignis.preventDefault();
@@ -217,54 +227,25 @@ async function speichereNotiz(ereignis) {
     return;
   }
 
-  const vorher = bearbeite;
   el.bereich.disabled = true;
   melde(el.formularMeldung, 'Speichere …', 'info');
-
   try {
-    let pfad;
-    let erstellt;
-    let alterSha = null;
-
-    if (vorher) {
-      // Bearbeiten: Wurde die Notiz inzwischen woanders geändert oder gelöscht?
-      pfad = vorher.pfad;
-      erstellt = vorher.notiz.erstellt;
-      const vorhanden = await ladeDatei(zugang, pfad);
-      if (!vorhanden) {
-        melde(el.formularMeldung, 'Diese Notiz gibt es nicht mehr (woanders gelöscht?). Dein Text bleibt im Formular.', 'schlecht');
-        return;
-      }
-      if (vorhanden.sha !== vorher.sha &&
-          !confirm('Diese Notiz wurde inzwischen woanders geändert. Mit deinem Text überschreiben?')) {
-        melde(el.formularMeldung, 'Nicht gespeichert. Dein Text bleibt im Formular.', 'info');
-        return;
-      }
-      alterSha = vorhanden.sha;
-    } else {
-      // Neue Notiz: Datei mit dem jetzigen Zeitpunkt (bis auf die Sekunde)
-      const kennung = neueKennung();
-      pfad = kennung.pfad;
-      erstellt = kennung.erstellt;
-      if (await ladeDatei(zugang, pfad)) {
-        melde(el.formularMeldung, 'Gerade eben wurde schon eine Notiz gespeichert. Bitte in ein paar Sekunden noch einmal tippen.', 'schlecht');
-        return;
-      }
+    // Datei mit dem jetzigen Zeitpunkt (bis auf die Sekunde)
+    const kennung = neueKennung();
+    if (await ladeDatei(zugang, kennung.pfad)) {
+      melde(el.formularMeldung, 'Gerade eben wurde schon eine Notiz gespeichert. Bitte in ein paar Sekunden noch einmal tippen.', 'schlecht');
+      return;
     }
+    const inhalt = erzeugeNotiz({ erstellt: kennung.erstellt, text });
+    const sha = await speichereDatei(zugang, kennung.pfad, inhalt, 'Notiz ' + kennung.erstellt, null);
 
-    // „von“ und „wichtig“ werden nicht mehr abgefragt; stehen sie in einer älteren Notiz, bleiben sie erhalten
-    const notiz = { erstellt, von: vorher ? vorher.notiz.von : '', wichtig: vorher ? vorher.notiz.wichtig : false, text };
-    const inhalt = erzeugeNotiz(notiz);
-    const nachricht = 'Notiz ' + erstellt + (vorher ? ' aktualisiert' : '');
-    const neuerSha = await speichereDatei(zugang, pfad, inhalt, nachricht, alterSha);
-
-    zwischenspeicher.set(pfad, { sha: neuerSha, notiz: leseNotiz(inhalt) });
-    alle = alleAusZwischenspeicher();
-    leereFormular();
+    merkeNotiz(kennung.pfad, sha, leseNotiz(inhalt));
+    el.text.value = '';
+    passeHoeheAn(el.text);
     zeigeListe();
-    melde(el.formularMeldung, vorher ? 'Änderung gespeichert ✓' : 'Notiz gespeichert ✓', 'gut');
+    melde(el.formularMeldung, 'Notiz gespeichert ✓', 'gut');
   } catch (fehler) {
-    melde(el.formularMeldung, fehler.message + ' Dein Text bleibt im Formular.', 'schlecht');
+    melde(el.formularMeldung, fehler.message + ' Dein Text bleibt im Feld.', 'schlecht');
   } finally {
     el.bereich.disabled = false;
   }
@@ -272,7 +253,7 @@ async function speichereNotiz(ereignis) {
 
 // ---------- Löschen ----------
 
-async function loescheNotiz(eintrag) {
+async function loescheNotiz(eintrag, knopf) {
   const vorschau = eintrag.notiz.text.split('\n')[0].slice(0, 60);
   if (!confirm('Diese Notiz wirklich löschen?\n\n„' + vorschau + '“\n\n(Im Versionsverlauf auf GitHub bleibt sie erhalten.)')) {
     return;
@@ -281,24 +262,12 @@ async function loescheNotiz(eintrag) {
   if (!zugang) {
     return;
   }
-  zeigeMeldung(el.meldung, 'Lösche …', 'info');
+  knopf.disabled = true;
   try {
-    // Die neueste Version holen – gelöscht wird nur, was du auch gesehen hast
-    const vorhanden = await ladeDatei(zugang, eintrag.pfad);
-    if (vorhanden) {
-      if (vorhanden.sha !== eintrag.sha) {
-        zeigeMeldung(el.meldung, 'Die Notiz wurde inzwischen woanders geändert. Bitte den Reiter neu öffnen und erneut löschen.', 'schlecht');
-        return;
-      }
-      await loescheDatei(zugang, eintrag.pfad, 'Notiz ' + eintrag.notiz.erstellt + ' gelöscht', vorhanden.sha);
-    }
-    zwischenspeicher.delete(eintrag.pfad);
-    alle = alleAusZwischenspeicher();
-    if (bearbeite && bearbeite.pfad === eintrag.pfad) {
-      leereFormular();
-    }
+    await entferneNotiz(zugang, eintrag, 'gelöscht');
     zeigeListe();
   } catch (fehler) {
+    knopf.disabled = false;
     zeigeMeldung(el.meldung, fehler.message, 'schlecht');
   }
 }
@@ -308,17 +277,13 @@ async function loescheNotiz(eintrag) {
 export function initNotizen() {
   el.formular = document.getElementById('notiz-formular');
   el.bereich = document.getElementById('notiz-bereich');
-  el.textLabel = document.getElementById('notiz-text-label');
   el.text = document.getElementById('notiz-text');
-  el.knopfSpeichern = document.getElementById('knopf-notiz-speichern');
-  el.knopfAbbrechen = document.getElementById('knopf-notiz-abbrechen');
   el.formularMeldung = document.getElementById('notiz-formular-meldung');
   el.meldung = document.getElementById('notizen-meldung');
   el.anzahl = document.getElementById('notizen-anzahl');
   el.liste = document.getElementById('notizen-liste');
 
   el.formular.addEventListener('submit', speichereNotiz);
-  el.knopfAbbrechen.addEventListener('click', brichBearbeitenAb);
   el.text.addEventListener('input', () => {
     passeHoeheAn(el.text);
     versteckeMeldung(el.formularMeldung);
@@ -326,12 +291,12 @@ export function initNotizen() {
 
   // Nicht aus Versehen ungespeicherten Text verlieren
   window.addEventListener('beforeunload', (ereignis) => {
-    if (hatUngespeichertes()) {
+    if (el.text.value.trim() !== '') {
       ereignis.preventDefault();
     }
   });
 
-  // Bei jedem Öffnen des Reiters frisch laden (nur geänderte Notizen werden geholt)
+  // Bei jedem Öffnen des Reiters frisch laden
   window.addEventListener('hashchange', () => {
     if (istSichtbar()) {
       ladeListe();

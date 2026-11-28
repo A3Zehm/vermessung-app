@@ -18,12 +18,15 @@ verschwindet oben. Claude sortiert oder schreibt keine Inhalte automatisch um.
 
 **Aufbau des Almanachs** (Reiter „Wissen“):
 
-- **Außendienst** und **Innendienst** sind zwei getrennte Bäume, in beiden je eine
-  Seite pro Auftragsart (GH, T, AM, TOP, GAB, FAB).
-- **Allgemeines:** Berufs- und Büro-Wissen ohne Bezug zu einem Auftrag.
-- **Glossar:** Fachbegriffe (evtl. später mit Unterordnern).
-- Jede Seite hat freie Zwischenüberschriften und ganz unten **„Besondere Fälle“**
-  („Was tun, wenn …“). Checklisten zum Abhaken sind geplant.
+- Aufgebaut **wie ein Datei-Explorer**: oben nur die Ordner (Bereiche), darin die
+  Seiten. **Außendienst**, **Innendienst** und **Allgemeines** gibt es immer; der
+  Nutzer kann beliebig viele **eigene Bereiche** anlegen (z. B. Glossar). Alles
+  soll sehr anpassbar sein.
+- Eine Seite ist **ein großes Textfeld**, in dem man direkt schreibt (wie eine
+  .txt-Datei, kein Bearbeiten-Knopf). Darüber steht immer der Kasten
+  **„Neue Notizen“** mit den zugeordneten, noch nicht eingearbeiteten Notizen.
+- Seiten in Außen-/Innendienst starten mit **„Besondere Fälle“** („Was tun,
+  wenn …“). Checklisten zum Abhaken sind geplant.
 - Berufsschul-Unterlagen werden **nicht** importiert (vielleicht später).
 
 ## Wer hier mitarbeitet
@@ -112,6 +115,8 @@ Deshalb:
   wenn es das Verständnis erleichtert.
 - **Handy zuerst:** große Tipp-Flächen (mind. 48 px), Schriftgröße in Eingabefeldern
   mind. 16 px, eine Spalte.
+- **PC-Ansicht** ab 900 px Breite (`@media` am Ende von `css/style.css`): Reiter als
+  Leiste links, kompaktere Größen, Platz wird genutzt. Das Handy bleibt unverändert.
 - **Dark Mode** als Standard, Farbwelt **Petrol/Türkis** (Farben stehen oben in
   `css/style.css`). Reiter: Tagebuch (`#heute`) · Verlauf · Notizen · Wissen · Mehr.
 - Alle Pfade **relativ** (`./…`), weil die App unter `/vermessung-app/` läuft.
@@ -158,28 +163,34 @@ ankunft_buero: 16:45
 - Commit-Nachricht im Daten-Repo: `Tagesabschluss JJJJ-MM-TT` bzw.
   `Tagesabschluss JJJJ-MM-TT aktualisiert`.
 
-Notizen (Reiter „Notizen“: nur ein Textfeld und die Liste, neueste oben – ohne
-Ordner, ohne „von“, ohne „wichtig“, ohne Suche): eine Datei pro Notiz unter
+Notizen (Reiter „Notizen“: nur ein Textfeld und die Liste der noch nicht
+zugeordneten Notizen, neueste oben; je Notiz „Zuordnen“ und „Löschen“ – ohne
+„von“, „wichtig“ und Suche): eine Datei pro Notiz unter
 `notizen/JJJJ/MM/JJJJ-MM-TT-SSMMSS.md` (lokale Zeit, mit Sekunden).
 
 ```markdown
 ---
 erstellt: 2026-11-28 18:42
+zugeordnet: wissen/aussendienst/top.md
 ---
 
 Text der Notiz …
 ```
 
+- `zugeordnet` fehlt, solange die Notiz nicht zugeordnet ist. Zugeordnete
+  Notizen stehen oben auf der Wissensseite (nicht mehr im Reiter „Notizen“).
+  „Eingearbeitet ✓“ löscht die Datei, „Zurück zu Notizen“ entfernt die Zeile.
+
 - Ältere Notizen können noch `von:` und `wichtig:` haben. Die App zeigt sie
   nicht an, schreibt sie beim Bearbeiten aber unverändert wieder mit.
-- Commit-Nachricht: `Notiz JJJJ-MM-TT SS:MM` bzw. `… aktualisiert` bzw.
-  `… gelöscht`.
+- Commit-Nachricht: `Notiz JJJJ-MM-TT SS:MM`, `… zugeordnet: <Bereich> → <Seite>`,
+  `… zurück zu den Notizen`, `… eingearbeitet in <Seite>`, `… gelöscht`.
 
 Wissensseiten (Reiter „Wissen“, Almanach): `wissen/<bereich>/<name>.md`, Name nur
-`a-z`, `0-9`, `-` (z. B. `gh.md`). Bereiche: `aussendienst` und `innendienst`
-(zwei getrennte Bäume, je eine Seite pro Auftragsart, z. B.
-`wissen/aussendienst/top.md`, dazu weitere Seiten wie „Punkt-Codes“) und
-`allgemeines`.
+`a-z`, `0-9`, `-` (z. B. `gh.md`). Bereiche = Ordner unter `wissen/`:
+immer `aussendienst`, `innendienst`, `allgemeines`, dazu eigene (Ordnername aus
+dem Bereichsnamen). Ein eigener Bereich hat `wissen/<bereich>/_bereich.md` mit
+`titel:` (und freiwillig `reihenfolge:`); Commit `Wissen: neuer Bereich <Name>`.
 
 ```markdown
 ---
@@ -201,10 +212,10 @@ reihenfolge: 2
 - Die `#`-Überschrift wird beim Speichern aus dem Titel neu gebildet.
 - Neue Seiten: Außen-/Innendienst mit `## Besondere Fälle` (immer ganz unten),
   Allgemeines mit `## Notizen`.
-- Wo neu zugeordnete Notizen gespeichert werden (oben in der Seite oder eigener
-  Ordner), ist noch offen – wird beim Schritt „Einsortieren“ entschieden.
-- Anzeige nur über `zerlegeInhalt` (Überschriften `##`/`###`, Punkte `-` mit
-  Einrückung, Absätze) und `createElement`/`textContent`.
+- Zugeordnete Notizen bleiben eigene Dateien in `notizen/` (Zeile `zugeordnet:`),
+  die Seitendatei wird dafür nicht verändert (entschieden am 28.11.2026).
+- Der Seitentext wird nur im Textfeld (`value`) gezeigt; Namen und Titel nur mit
+  `createElement`/`textContent`. (`zerlegeInhalt` für eine spätere Leseansicht.)
 - Commit-Nachricht: `Wissen: <Überschrift>` bzw. `… aktualisiert` bzw.
   `Wissen: neue Seite <Überschrift>`.
 

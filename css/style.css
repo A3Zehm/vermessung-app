@@ -356,17 +356,28 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+.wissen-link-titel {
+  flex: 1;
+}
+
 .wissen-link::after {
   content: "›";
-  margin-left: auto;
   color: var(--text-leise);
   font-size: 1.4rem;
 }
 
-.wissen-link .abzeichen {
-  min-width: 52px;
+.wissen-symbol {
+  width: 24px;
   text-align: center;
+  font-size: 1.15rem;
 }
+
+.wissen-anzahl {
+  color: var(--text-leise);
+  font-size: 0.85rem;
+}
+
+
 
 .zurueck {
   display: inline-flex;
@@ -428,11 +439,34 @@ textarea {
   content: "◦";
 }
 
+/* Wissensseite: ein großes Textfeld wie ein Dokument – direkt beschreibbar,
+   unten rechts mit der Maus größer/kleiner ziehbar */
 #bearb-inhalt {
-  min-height: 240px;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  min-height: 60vh;
+  overflow: auto;
+  resize: vertical;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: 1.6;
+}
+
+.seiten-editor .knopfreihe {
+  position: sticky;
+  bottom: calc(var(--reiter-hoehe) + env(safe-area-inset-bottom));
+  margin: 12px -16px -16px;
+  padding: 12px 16px;
+  background: var(--flaeche);
+  border-radius: 0 0 var(--rund) var(--rund);
+}
+
+/* Nur für Vorleseprogramme sichtbar */
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .schreibhilfe {
@@ -460,6 +494,47 @@ textarea {
 .notiz-text {
   margin-top: 8px;
 }
+
+/* Zuordnen: Auswahl der Wissensseite direkt in der Notiz-Karte */
+.zuordnung {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--flaeche-hell);
+}
+
+.zuordnung-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* Wissen: zugeordnete Notizen oben auf der Seite */
+.neue-notizen {
+  border-color: var(--akzent);
+  background: linear-gradient(var(--akzent-zart), var(--akzent-zart)), var(--flaeche);
+}
+
+.neue-notizen-titel {
+  margin: 0 0 4px;
+  color: var(--akzent);
+  font-size: 1rem;
+}
+
+.neue-notiz {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--flaeche-hell);
+}
+
+.neue-notiz .notiz-zeit {
+  margin-bottom: 4px;
+}
+
+.abzeichen-neu {
+  background: var(--akzent-zart);
+  color: var(--akzent);
+}
+
 
 .knopfreihe-klein {
   margin-top: 12px;
@@ -518,4 +593,263 @@ textarea {
   width: 46px;
   border-radius: 999px;
   background: var(--akzent-zart);
+}
+
+/* ==========================================================================
+   PC-Ansicht (breiter Bildschirm ab 900 px)
+   Das Handy bleibt, wie es ist. Auf dem PC wandern die Reiter als Leiste an
+   den linken Rand, alles wird kompakter und der Platz wird genutzt.
+   ========================================================================== */
+@media (min-width: 900px) {
+  :root {
+    --seitenleiste: 232px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  /* Reiter: senkrechte Leiste links statt unten */
+  .reiterleiste {
+    top: 0;
+    right: auto;
+    width: var(--seitenleiste);
+    flex-direction: column;
+    gap: 4px;
+    padding: 84px 12px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--flaeche-hell);
+  }
+
+  .reiter {
+    flex: 0 0 auto;
+    min-height: 42px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  .reiter:hover {
+    background: var(--flaeche-hell);
+    color: var(--text);
+  }
+
+  .reiter-symbol {
+    width: 20px;
+    height: 20px;
+  }
+
+  .reiter[aria-current="page"] {
+    background: var(--akzent-zart);
+  }
+
+  .reiter[aria-current="page"] .reiter-symbol {
+    width: 20px;
+    padding: 0;
+    background: none;
+  }
+
+  .reiter:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Titel oben links über der Leiste, Inhalt rechts daneben */
+  .kopf {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: var(--seitenleiste);
+    padding: 20px 24px 0;
+  }
+
+  .kopf-titel {
+    font-size: 1.1rem;
+  }
+
+  .kopf-datum {
+    font-size: 0.8rem;
+  }
+
+  .inhalt {
+    max-width: none;
+    margin: 0 0 0 var(--seitenleiste);
+    padding: 28px 40px 48px;
+  }
+
+  .seite {
+    max-width: 1100px;
+  }
+
+  .seite h2 {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+  }
+
+  .karte {
+    padding: 20px 24px;
+    border-radius: 10px;
+  }
+
+  /* Eingaben und Knöpfe in normaler PC-Größe */
+  input,
+  textarea,
+  select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+
+  .formular label {
+    margin: 14px 0 4px;
+    font-size: 0.9rem;
+  }
+
+  .knopf {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  .knopf-klein {
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+  }
+
+  .knopf-breit {
+    display: inline-block;
+    width: auto;
+    min-height: 40px;
+    font-size: 0.95rem;
+  }
+
+  .knopf:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+
+  .knopf-zweit:hover:not(:disabled),
+  .knopf-leise:hover:not(:disabled) {
+    background: var(--flaeche-hell);
+    filter: none;
+  }
+
+  .knopfreihe {
+    margin-top: 16px;
+  }
+
+  .knopfreihe-klein {
+    margin-top: 10px;
+  }
+
+  .zeitzeile {
+    max-width: 320px;
+  }
+
+  #feld-datum {
+    max-width: 220px;
+  }
+
+  textarea {
+    min-height: 72px;
+  }
+
+  .meldung {
+    padding: 10px 14px;
+  }
+
+  /* Tagebuch: Formular nicht über die ganze Breite ziehen */
+  #seite-heute,
+  #seite-mehr {
+    max-width: 760px;
+  }
+
+  /* Notizen: Eingabe links, Liste daneben in Kacheln */
+  #seite-notizen {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+    grid-template-areas:
+      "titel  titel"
+      "eingabe liste";
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  #titel-notizen { grid-area: titel; }
+  #notiz-formular { grid-area: eingabe; position: sticky; top: 28px; }
+
+  #notizen-meldung,
+  #notizen-anzahl,
+  #notizen-liste {
+    grid-column: 2;
+  }
+
+  #notizen-liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  #notizen-liste .karte {
+    margin: 0;
+  }
+
+  .notiz-anzahl {
+    margin: 0 0 10px;
+  }
+
+  #notizen-meldung {
+    margin: 0 0 12px;
+  }
+
+  /* Wissen: Ordnerliste nicht über die ganze Breite */
+  #wissen-uebersicht {
+    max-width: 760px;
+  }
+
+  .wissen-link {
+    min-height: 40px;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .wissen-link:hover {
+    background: var(--flaeche-hell);
+  }
+
+  #wissen-neu-formular {
+    max-width: 520px;
+  }
+
+  #wissen-seite {
+    max-width: 860px;
+  }
+
+  #bearb-inhalt {
+    min-height: 65vh;
+    font-size: 0.95rem;
+  }
+
+  .seiten-editor .knopfreihe {
+    bottom: 0;
+    margin: 12px -24px -20px;
+    padding: 12px 24px;
+  }
+
+  /* Verlauf: Einträge in zwei Spalten */
+  .verlauf-liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .verlauf-liste .karte {
+    margin: 0;
+  }
 }

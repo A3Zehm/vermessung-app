@@ -91,13 +91,12 @@
 
       <form id="notiz-formular" class="karte formular" novalidate>
         <fieldset id="notiz-bereich" class="ohne-rahmen">
-          <label for="notiz-text" id="notiz-text-label">Neue Notiz</label>
+          <label for="notiz-text">Neue Notiz</label>
           <textarea id="notiz-text" rows="3" placeholder="Kurz festhalten, z. B. ein Tipp von einem Kollegen"></textarea>
 
 
           <div class="knopfreihe">
             <button type="submit" id="knopf-notiz-speichern" class="knopf">Notiz speichern</button>
-            <button type="button" id="knopf-notiz-abbrechen" class="knopf knopf-zweit" hidden>Abbrechen</button>
           </div>
         </fieldset>
         <p id="notiz-formular-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
@@ -114,20 +113,26 @@
     <section id="seite-wissen" class="seite" aria-labelledby="titel-wissen" hidden>
       <!-- Ansicht 1: Übersicht aller Wissensseiten -->
       <div id="wissen-uebersicht">
+        <a id="wissen-ordner-zurueck" class="zurueck" href="#wissen" hidden>← Wissen</a>
         <div class="titelzeile">
           <h2 id="titel-wissen">Wissen</h2>
-          <button type="button" id="knopf-wissen-neu" class="knopf knopf-zweit knopf-klein">+ Neue Seite</button>
+          <button type="button" id="knopf-wissen-neu" class="knopf knopf-zweit knopf-klein">+ Neu</button>
         </div>
 
         <form id="wissen-neu-formular" class="karte formular" novalidate hidden>
           <fieldset id="wissen-neu-bereich" class="ohne-rahmen">
             <label for="neu-ordner">Bereich</label>
+            <!-- Wird von wissen.js mit allen Bereichen gefüllt -->
             <select id="neu-ordner">
               <option value="aussendienst">Außendienst</option>
               <option value="innendienst">Innendienst</option>
               <option value="allgemeines">Allgemeines</option>
             </select>
 
+            <div id="neu-bereich-gruppe" hidden>
+              <label for="neu-bereich-name">Name des neuen Bereichs</label>
+              <input id="neu-bereich-name" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Glossar">
+            </div>
 
             <label for="neu-titel">Titel</label>
             <input id="neu-titel" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Grenzherstellung">
@@ -147,24 +152,28 @@
 
       <!-- Ansicht 2: eine einzelne Wissensseite -->
       <div id="wissen-seite" hidden>
-        <a class="zurueck" href="#wissen">← Wissen</a>
-        <div class="titelzeile">
-          <h2 id="wissen-seite-titel"></h2>
-          <button type="button" id="knopf-seite-bearbeiten" class="knopf knopf-zweit knopf-klein">Bearbeiten</button>
-        </div>
+        <a id="wissen-seite-zurueck" class="zurueck" href="#wissen">← Wissen</a>
+        <h2 id="wissen-seite-titel"></h2>
         <p id="wissen-seite-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
-        <!-- Hier setzt wissen.js den Inhalt der Seite ein (nur als Text) -->
-        <article id="wissen-seite-inhalt" class="karte wissen-text"></article>
+        <!-- Oben: Notizen, die dieser Seite zugeordnet und noch nicht eingearbeitet sind -->
+        <section id="wissen-neue-notizen" class="karte neue-notizen" aria-labelledby="neue-notizen-titel" hidden>
+          <h3 id="neue-notizen-titel" class="neue-notizen-titel"></h3>
+          <p id="neue-notizen-hinweis" class="hinweis klein"></p>
+          <div id="neue-notizen-liste"></div>
+        </section>
+        <p id="wissen-seite-laden" class="hinweis" hidden>Lade …</p>
 
-        <form id="wissen-bearbeiten-formular" class="karte formular" novalidate hidden>
+        <!-- Die Seite selbst: ein großes Textfeld, in dem man direkt schreibt -->
+        <form id="wissen-bearbeiten-formular" class="karte formular seiten-editor" novalidate hidden>
           <fieldset id="wissen-bearbeiten-bereich" class="ohne-rahmen">
+            <label for="bearb-inhalt" class="unsichtbar">Text der Seite</label>
+            <textarea id="bearb-inhalt" rows="20"></textarea>
 
-            <label for="bearb-titel">Titel</label>
-            <input id="bearb-titel" type="text" maxlength="80" autocomplete="off">
 
-            <label for="bearb-inhalt">Inhalt</label>
-            <textarea id="bearb-inhalt" rows="12"></textarea>
-
+            <div class="knopfreihe">
+              <button type="submit" class="knopf">Speichern</button>
+              <button type="button" id="knopf-bearbeiten-abbrechen" class="knopf knopf-zweit">Verwerfen</button>
+            </div>
             <details class="aufklapper schreibhilfe">
               <summary>Schreibhilfe</summary>
               <ul>
@@ -175,11 +184,6 @@
                 <li>Leere Zeile – neuer Absatz</li>
               </ul>
             </details>
-
-            <div class="knopfreihe">
-              <button type="submit" class="knopf">Speichern</button>
-              <button type="button" id="knopf-bearbeiten-abbrechen" class="knopf knopf-zweit">Abbrechen</button>
-            </div>
           </fieldset>
           <p id="wissen-bearbeiten-meldung" class="meldung" role="status" aria-live="polite" hidden></p>
         </form>

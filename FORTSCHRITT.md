@@ -101,7 +101,20 @@ Handy.
       vorhandenes `kuerzel:` bleibt in der Datei). Notizen nur noch Textfeld
       und Liste: „von“, „wichtig“ und Suche/Filter entfernt (vorhandene Angaben
       bleiben beim Bearbeiten in der Datei). Service Worker → `v6`. Getestet
-      mit nachgespielten Antworten. **Noch nicht hochgeladen.**
+      mit nachgespielten Antworten.
+
+- [x] Schritt 10 – Zuordnen, Wissen als Explorer, PC-Ansicht (28.11.2026):
+      Notizen haben „Zuordnen“ (Wissensseite wählen) statt „Bearbeiten“; die
+      Notiz bekommt `zugeordnet:` und steht dann oben auf der Seite im Kasten
+      „Neue Notizen“ mit „Eingearbeitet ✓“ (löscht) und „Zurück zu Notizen“.
+      Gemeinsames Laden in `js/notizen-laden.js`. Wissen: erst Ordner
+      (`#wissen`), dann Seiten (`#wissen/<bereich>`); eigene Bereiche über
+      „+ Neu“ → „+ Neuer Bereich …“ (`_bereich.md`); Seite = großes,
+      ziehbares Textfeld ohne Bearbeiten-Knopf, Titel bleibt fest.
+      PC-Ansicht ab 900 px (Reiter links, kompakt). Service Worker → `v7`.
+      Getestet mit nachgespielten Antworten (Zuordnen, Zähler „neu“,
+      Eingearbeitet, Speichern, neuer Bereich + Seite, HTML im Namen nur als
+      Text, Handy- und PC-Ansicht). **Noch nicht hochgeladen.**
 
 ## Als Nächstes
 
@@ -109,7 +122,7 @@ Handy.
       hinzugefügt (28.11.2026)
 - [ ] Ab jetzt täglich nutzen – Erfahrungen sammeln, was stört oder fehlt
 - [ ] Neue Reihenfolge (28.11.2026, Wissen vorgezogen):
-      ~~A Reiter „Wissen“~~ (fertig), B Glossar, ~~C Schnellerfassung~~ (als Reiter „Notizen“ fertig), D Einsortieren der Notizen,
+      ~~A Reiter „Wissen“~~ (fertig), B Glossar, ~~C Schnellerfassung~~ (als Reiter „Notizen“ fertig), ~~D Einsortieren~~ (Zuordnen fertig),
       danach Serie (Streak) und Backup
 
 ## Offene Fragen
