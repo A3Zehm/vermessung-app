@@ -125,7 +125,7 @@ Handy.
       die Einträge des angezeigten Monats. Schreibhilfe im Wissen entfernt.
       Service Worker → `v9`. Getestet mit nachgespielten Antworten (Speichern
       mit neuen Feldern, alter Eintrag mit Tagestyp, HTML im Text nur als
-      Text, Monatswechsel, leerer Tag, Handy und PC). **Noch nicht hochgeladen.**
+      Text, Monatswechsel, leerer Tag, Handy und PC). Hochgeladen (v9 live).
 
 ## Als Nächstes
 
