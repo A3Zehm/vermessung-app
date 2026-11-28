@@ -114,7 +114,7 @@ Handy.
       PC-Ansicht ab 900 px (Reiter links, kompakt). Service Worker → `v7`.
       Getestet mit nachgespielten Antworten (Zuordnen, Zähler „neu“,
       Eingearbeitet, Speichern, neuer Bereich + Seite, HTML im Namen nur als
-      Text, Handy- und PC-Ansicht). **Noch nicht hochgeladen.**
+      Text, Handy- und PC-Ansicht). Hochgeladen (v7 live).
 
 ## Als Nächstes
 
