@@ -173,8 +173,14 @@ stadtteil: Altona
 - `auftragsart`, `ankunft_morgens` und `ankunft_nachmittags` (Ankunft im Büro,
   `SS:MM`), `strasse`
   (ohne Hausnummer) und `stadtteil` sind freiwillig; fehlt die Angabe, fehlt die
-  Zeile. Die Auftragsarten und ihre **Farben** (für den Kalender im Verlauf)
-  stehen in `AUFTRAGSARTEN` in `js/tagebuch.js`.
+  Zeile. Die Auftragsarten mit **Farben** und **Kürzeln** (Kalender im Verlauf
+  zeigt nur die Kürzel) stehen in `AUFTRAGSARTEN` in `js/tagebuch.js`.
+- **Mehrere Aufträge pro Tag** (seit 03.12.2026): Der erste Auftrag steht ohne
+  Nummer (`auftragsart`, `strasse`, `stadtteil`), jeder weitere mit Nummer
+  (`auftragsart_2`, `strasse_2`, `stadtteil_2`, `auftragsart_3` …, höchstens 9).
+  Im Programm: `eintrag.auftraege = [{ art, strasse, stadtteil }, …]`.
+- „Lageplan“ heißt seit 03.12.2026 „Topographische Vermessung“ (TOP). Alte
+  Dateien werden beim Lesen umbenannt (`ALTE_NAMEN` in `js/tagebuch.js`).
 - Im Reiter heißt es „Tagebuch“; in der Datei bleiben `# Tagesabschluss …` und
   die Commit-Nachrichten wie bisher (damit alte und neue Dateien gleich sind).
 - Ältere Einträge haben `ankunft_buero`: vor 12:00 gilt sie als morgens, ab

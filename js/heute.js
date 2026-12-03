@@ -13,6 +13,8 @@ import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
 import {
   FRAGEN,
   AUFTRAGSARTEN,
+  MAX_AUFTRAEGE,
+  istLeererAuftrag,
   heuteAlsText,
   istGueltigesDatum,
   istGueltigeUhrzeit,
@@ -36,11 +38,9 @@ const el = {}; // Die Elemente der Seite (werden in initHeute gefüllt)
 function leseFormular() {
   const eintrag = {
     datum: el.datum.value,
-    auftragsart: el.auftragsart.value,
+    auftraege: leseAuftraege(),
     ankunftMorgens: el.ankunftMorgens.value,
     ankunftNachmittags: el.ankunftNachmittags.value,
-    strasse: el.strasse.value.trim(),
-    stadtteil: el.stadtteil.value.trim(),
     tagestyp: alterTagestyp,
   };
   for (const frage of FRAGEN) {
@@ -52,9 +52,7 @@ function leseFormular() {
 function fuelleFormular(eintrag) {
   el.ankunftMorgens.value = eintrag.ankunftMorgens || '';
   el.ankunftNachmittags.value = eintrag.ankunftNachmittags || '';
-  setzeAuftragsart(eintrag.auftragsart || '');
-  el.strasse.value = eintrag.strasse || '';
-  el.stadtteil.value = eintrag.stadtteil || '';
+  fuelleAuftraege(eintrag.auftraege || []);
   alterTagestyp = eintrag.tagestyp || '';
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel].value = eintrag[frage.schluessel] || '';
@@ -62,16 +60,131 @@ function fuelleFormular(eintrag) {
   }
 }
 
-// Auftragsart auswählen. Steht in einer Datei eine unbekannte (von Hand
-// geschriebene) Auftragsart, wird sie als zusätzliche Auswahl angeboten.
-function setzeAuftragsart(wert) {
-  if (wert && ![...el.auftragsart.options].some((option) => option.value === wert)) {
+// ---------- Aufträge des Tages ----------
+//
+// Jeder Auftrag ist ein Block: Auswahl der Auftragsart, darunter Straße und
+// Stadtteil (erscheinen, sobald eine Auftragsart gewählt ist). Ist im letzten
+// Block eine Auftragsart gewählt, kommt darunter ein neuer, leerer Block.
+// Bleibt er leer, war es eben nur ein Auftrag (er wird nicht gespeichert).
+
+let auftragZaehler = 0; // für eindeutige Feld-Kennungen (id)
+
+// Ein Eingabefeld mit Beschriftung (nur createElement/textContent)
+function feldMitBeschriftung(id, beschriftung, feld) {
+  const huelle = document.createElement('div');
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.textContent = beschriftung;
+  feld.id = id;
+  huelle.append(label, feld);
+  return huelle;
+}
+
+function textfeld(platzhalter) {
+  const feld = document.createElement('input');
+  feld.type = 'text';
+  feld.maxLength = 80;
+  feld.autocomplete = 'off';
+  feld.placeholder = platzhalter;
+  return feld;
+}
+
+// Baut einen neuen Block. auftrag: { art, strasse, stadtteil }
+function neuerAuftragsBlock(auftrag, mitAnimation) {
+  const nr = ++auftragZaehler;
+  const block = document.createElement('div');
+  block.className = 'auftrag-block' + (mitAnimation ? ' auftrag-neu' : '');
+
+  const auswahl = document.createElement('select');
+  auswahl.className = 'auftrag-art';
+  const leer = document.createElement('option');
+  leer.value = '';
+  auswahl.append(leer);
+  for (const art of AUFTRAGSARTEN) {
     const option = document.createElement('option');
-    option.value = wert;
-    option.textContent = wert;
-    el.auftragsart.append(option);
+    option.value = art.name;
+    option.textContent = art.name;
+    auswahl.append(option);
   }
-  el.auftragsart.value = wert;
+  // Steht in einer Datei eine unbekannte (von Hand geschriebene) Auftragsart,
+  // wird sie als zusätzliche Auswahl angeboten.
+  if (auftrag.art && !AUFTRAGSARTEN.some((art) => art.name === auftrag.art)) {
+    const option = document.createElement('option');
+    option.value = auftrag.art;
+    option.textContent = auftrag.art;
+    auswahl.append(option);
+  }
+  auswahl.value = auftrag.art || '';
+
+  const strasse = textfeld('ohne Hausnummer');
+  strasse.className = 'auftrag-strasse';
+  strasse.value = auftrag.strasse || '';
+  const stadtteil = textfeld('z. B. Altona');
+  stadtteil.className = 'auftrag-stadtteil';
+  stadtteil.value = auftrag.stadtteil || '';
+
+  const ort = document.createElement('div');
+  ort.className = 'ortzeile auftrag-ort';
+  ort.append(
+    feldMitBeschriftung('auftrag-strasse-' + nr, 'Straße', strasse),
+    feldMitBeschriftung('auftrag-stadtteil-' + nr, 'Stadtteil', stadtteil),
+  );
+
+  block.append(feldMitBeschriftung('auftrag-art-' + nr, '', auswahl), ort);
+  return block;
+}
+
+function bloecke() {
+  return [...el.auftraege.querySelectorAll('.auftrag-block')];
+}
+
+function leseBlock(block) {
+  return {
+    art: block.querySelector('.auftrag-art').value,
+    strasse: block.querySelector('.auftrag-strasse').value.trim(),
+    stadtteil: block.querySelector('.auftrag-stadtteil').value.trim(),
+  };
+}
+
+function leseAuftraege() {
+  return bloecke().map(leseBlock).filter((auftrag) => !istLeererAuftrag(auftrag));
+}
+
+// Beschriftungen, Sichtbarkeit der Ortsfelder und der leere Block am Ende
+function ordneAuftraege(mitAnimation) {
+  let liste = bloecke();
+  // Überzählige leere Blöcke am Ende entfernen (einer bleibt, wenn davor eine Auftragsart steht)
+  while (liste.length > 1 && istLeererAuftrag(leseBlock(liste[liste.length - 1])) &&
+    !leseBlock(liste[liste.length - 2]).art) {
+    liste.pop().remove();
+  }
+  // Ist im letzten Block eine Auftragsart gewählt: neuen Block für den nächsten Auftrag
+  const letzter = liste[liste.length - 1];
+  if (!letzter || (leseBlock(letzter).art && liste.length < MAX_AUFTRAEGE)) {
+    el.auftraege.append(neuerAuftragsBlock({}, mitAnimation && Boolean(letzter)));
+    liste = bloecke();
+  }
+  liste.forEach((block, index) => {
+    const auftrag = leseBlock(block);
+    block.querySelector('label').textContent = liste.length === 1 && index === 0
+      ? 'Auftragsart'
+      : (index + 1) + '. Auftrag';
+    block.querySelector('.auftrag-art option[value=""]').textContent = index === 0
+      ? '– keine Angabe –'
+      : '– kein weiterer Auftrag –';
+    // Straße/Stadtteil erst zeigen, wenn eine Auftragsart gewählt ist (oder schon etwas drinsteht)
+    const ortZeigen = Boolean(auftrag.art || auftrag.strasse || auftrag.stadtteil);
+    const ort = block.querySelector('.auftrag-ort');
+    if (ortZeigen && ort.hidden && mitAnimation) {
+      ort.classList.add('auftrag-neu');
+    }
+    ort.hidden = !ortZeigen;
+  });
+}
+
+function fuelleAuftraege(auftraege) {
+  el.auftraege.replaceChildren(...auftraege.map((auftrag) => neuerAuftragsBlock(auftrag, false)));
+  ordneAuftraege(false);
 }
 
 function leereFormular() {
@@ -264,15 +377,14 @@ export function initHeute() {
   el.meldung = document.getElementById('heute-meldung');
   el.ankunftMorgens = document.getElementById('feld-ankunft-morgens');
   el.ankunftNachmittags = document.getElementById('feld-ankunft-nachmittags');
-  el.auftragsart = document.getElementById('feld-auftragsart');
-  el.strasse = document.getElementById('feld-strasse');
-  el.stadtteil = document.getElementById('feld-stadtteil');
-  for (const art of AUFTRAGSARTEN) {
-    const option = document.createElement('option');
-    option.value = art.name;
-    option.textContent = art.name;
-    el.auftragsart.append(option);
-  }
+  el.auftraege = document.getElementById('auftraege');
+  fuelleAuftraege([]);
+  // Auswahl geändert → evtl. Ortsfelder zeigen und neuen Block anhängen
+  el.auftraege.addEventListener('change', (ereignis) => {
+    if (ereignis.target.classList.contains('auftrag-art')) {
+      ordneAuftraege(true);
+    }
+  });
   el.felder = {};
   for (const frage of FRAGEN) {
     el.felder[frage.schluessel] = document.getElementById('feld-' + frage.schluessel);

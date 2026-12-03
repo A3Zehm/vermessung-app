@@ -98,17 +98,24 @@ function baueKalender() {
       anzahl++;
       knopf.classList.add('kal-eintrag');
       const geladen = eintraege.get(datum);
-      const art = geladen ? geladen.eintrag.auftragsart : '';
-      const farbe = farbeVon(art);
-      if (farbe) {
-        knopf.style.setProperty('--tagfarbe', farbe);
-        genutzteArten.add(art);
+      const arten = geladen ? geladen.eintrag.auftraege.map((auftrag) => auftrag.art).filter(Boolean) : [];
+      const farben = arten.map(farbeVon).filter(Boolean);
+      arten.forEach((art) => genutzteArten.add(art));
+      if (farben.length > 0) {
+        knopf.style.setProperty('--tagfarbe', farben[0]);
       }
-      if (art) {
-        // Im Kalender nur das Kürzel (z. B. „GH“), der volle Name steht in der Legende
-        knopf.append(neu('span', 'kal-art', kuerzelVon(art)));
+      if (farben.length > 1) {
+        // Mehrere Aufträge: schräge Streifen, jeder Auftrag in seiner Farbe
+        const schritt = 100 / farben.length;
+        const streifen = farben.map((farbe, i) =>
+          'color-mix(in srgb, ' + farbe + ' 30%, transparent) ' + (i * schritt) + '% ' + ((i + 1) * schritt) + '%');
+        knopf.style.setProperty('--tagverlauf', 'linear-gradient(135deg, ' + streifen.join(', ') + ')');
       }
-      beschreibung += ', Eintrag' + (art ? ': ' + art : '');
+      if (arten.length > 0) {
+        // Im Kalender nur die Kürzel (z. B. „GH FAB“), die vollen Namen stehen in der Legende
+        knopf.append(neu('span', 'kal-art', arten.map(kuerzelVon).join(' ')));
+      }
+      beschreibung += ', Eintrag' + (arten.length ? ': ' + arten.join(', ') : '');
     }
     knopf.setAttribute('aria-label', beschreibung);
     knopf.addEventListener('click', () => oeffneFenster(datum));
@@ -241,13 +248,22 @@ function oeffneFenster(datum) {
       teile.push(neu('p', 'hinweis', 'Wird noch geladen … bitte gleich noch einmal antippen.'));
     } else {
       const eintrag = geladen.eintrag;
-      if (eintrag.auftragsart) {
-        const abzeichen = neu('span', 'abzeichen tag-art', eintrag.auftragsart);
-        const farbe = farbeVon(eintrag.auftragsart);
-        if (farbe) {
-          abzeichen.style.setProperty('--tagfarbe', farbe);
+      // Jeder Auftrag: Abzeichen mit der Auftragsart, daneben der Ort
+      for (const auftrag of eintrag.auftraege) {
+        const block = neu('div', 'tag-auftrag');
+        if (auftrag.art) {
+          const abzeichen = neu('span', 'abzeichen tag-art', auftrag.art);
+          const farbe = farbeVon(auftrag.art);
+          if (farbe) {
+            abzeichen.style.setProperty('--tagfarbe', farbe);
+          }
+          block.append(abzeichen);
         }
-        teile.push(abzeichen);
+        const ort = [auftrag.strasse, auftrag.stadtteil].filter(Boolean).join(', ');
+        if (ort) {
+          block.append(neu('span', 'tag-auftrag-ort', ort));
+        }
+        teile.push(block);
       }
       if (eintrag.tagestyp) {
         teile.push(neu('span', 'abzeichen abzeichen-zeit', eintrag.tagestyp));
@@ -258,10 +274,6 @@ function oeffneFenster(datum) {
       }
       if (eintrag.ankunftNachmittags) {
         angaben.append(zeile('Ankunft nachmittags', eintrag.ankunftNachmittags + ' Uhr'));
-      }
-      const ort = [eintrag.strasse, eintrag.stadtteil].filter(Boolean).join(', ');
-      if (ort) {
-        angaben.append(zeile('Ort', ort));
       }
       if (angaben.childElementCount > 0) {
         teile.push(angaben);

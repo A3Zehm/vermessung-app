@@ -1,10 +1,16 @@
 // tagebuch.js – wandelt einen Tagesabschluss in Markdown um und zurück.
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
-//   { datum: "2026-11-27", auftragsart: "Grenzherstellung",
+//   { datum: "2026-11-27",
+//     auftraege: [{ art: "Grenzherstellung", strasse: "Musterweg", stadtteil: "Altona" },
+//                 { art: "Feinabsteckung", strasse: "", stadtteil: "" }],
 //     ankunftMorgens: "07:15", ankunftNachmittags: "16:45",
-//     strasse: "Musterweg", stadtteil: "Altona",
 //     gemacht: "…", gelernt: "…", morgen: "…" }
+// Mehrere Aufträge an einem Tag (seit 03.12.2026): In der Datei steht der
+// erste Auftrag wie früher als auftragsart/strasse/stadtteil, jeder weitere
+// mit Nummer: auftragsart_2, strasse_2, stadtteil_2, auftragsart_3 …
+// So lesen sich alte Dateien unverändert, und ältere App-Stände sehen
+// wenigstens den ersten Auftrag.
 // Alle Angaben außer Datum und den drei Fragen sind freiwillig ("" = nicht angegeben).
 // Ältere Einträge haben nur „ankunft_buero“: Vor 12 Uhr zählt sie als Ankunft
 // morgens, ab 12 Uhr als Ankunft nachmittags. Beim Speichern wird sie in das
@@ -69,6 +75,14 @@ export function farbeVon(auftragsart) {
 export function kuerzelVon(auftragsart) {
   const art = AUFTRAGSARTEN.find((eintrag) => eintrag.name === heutigerName(auftragsart));
   return art ? art.kuerzel : String(auftragsart || '');
+}
+
+// Höchstens so viele Aufträge an einem Tag
+export const MAX_AUFTRAEGE = 9;
+
+// Ein Auftrag zählt, sobald Auftragsart, Straße oder Stadtteil angegeben ist.
+export function istLeererAuftrag(auftrag) {
+  return !einzeilig(auftrag.art) && !einzeilig(auftrag.strasse) && !einzeilig(auftrag.stadtteil);
 }
 
 // Freitext für den Dateikopf: eine Zeile, nicht zu lang
@@ -159,20 +173,20 @@ function aufraeumen(text) {
 export function erzeugeMarkdown(eintrag) {
   const zeilen = ['---', 'datum: ' + eintrag.datum];
   // Freiwillige Angaben nur schreiben, wenn sie da und gültig sind
-  if (einzeilig(eintrag.auftragsart)) {
-    zeilen.push('auftragsart: ' + einzeilig(eintrag.auftragsart));
-  }
+  const auftraege = (eintrag.auftraege || []).filter((auftrag) => !istLeererAuftrag(auftrag)).slice(0, MAX_AUFTRAEGE);
+  auftraege.forEach((auftrag, index) => {
+    const nummer = index === 0 ? '' : '_' + (index + 1); // 1. Auftrag ohne Nummer (wie früher)
+    for (const [schluessel, wert] of [['auftragsart', auftrag.art], ['strasse', auftrag.strasse], ['stadtteil', auftrag.stadtteil]]) {
+      if (einzeilig(wert)) {
+        zeilen.push(schluessel + nummer + ': ' + einzeilig(wert));
+      }
+    }
+  });
   if (istGueltigeUhrzeit(eintrag.ankunftMorgens)) {
     zeilen.push('ankunft_morgens: ' + eintrag.ankunftMorgens);
   }
   if (istGueltigeUhrzeit(eintrag.ankunftNachmittags)) {
     zeilen.push('ankunft_nachmittags: ' + eintrag.ankunftNachmittags);
-  }
-  if (einzeilig(eintrag.strasse)) {
-    zeilen.push('strasse: ' + einzeilig(eintrag.strasse));
-  }
-  if (einzeilig(eintrag.stadtteil)) {
-    zeilen.push('stadtteil: ' + einzeilig(eintrag.stadtteil));
   }
   if (TAGESTYPEN.includes(eintrag.tagestyp)) {
     zeilen.push('tagestyp: ' + eintrag.tagestyp);
@@ -196,9 +210,10 @@ function ohneAnfuehrungszeichen(wert) {
 // Ist die Datei anders aufgebaut als erwartet, bleiben die Felder einfach leer.
 export function leseMarkdown(text) {
   const eintrag = {
-    datum: '', auftragsart: '', ankunftMorgens: '', ankunftNachmittags: '', strasse: '', stadtteil: '', tagestyp: '',
+    datum: '', auftraege: [], ankunftMorgens: '', ankunftNachmittags: '', tagestyp: '',
     gemacht: '', gelernt: '', morgen: '',
   };
+  const auftragNr = []; // Index 1 … 9 → { art, strasse, stadtteil }
   let inhalt = String(text || '').replace(/\r\n?/g, '\n');
   let altAnkunft = '';
 
@@ -206,11 +221,22 @@ export function leseMarkdown(text) {
   const kopf = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(inhalt);
   if (kopf) {
     for (const zeile of kopf[1].split('\n')) {
-      const teil = /^([a-z_]+):(.*)$/.exec(zeile);
+      const teil = /^([a-z_]+?)(?:_([1-9]))?:(.*)$/.exec(zeile);
       if (!teil) {
         continue;
       }
-      const wert = ohneAnfuehrungszeichen(teil[2]);
+      const wert = ohneAnfuehrungszeichen(teil[3]);
+      // Angaben zu einem Auftrag (ohne Nummer = 1. Auftrag)
+      if (['auftragsart', 'strasse', 'stadtteil'].includes(teil[1])) {
+        const nr = Number(teil[2] || 1);
+        auftragNr[nr] = auftragNr[nr] || { art: '', strasse: '', stadtteil: '' };
+        const feld = teil[1] === 'auftragsart' ? 'art' : teil[1];
+        auftragNr[nr][feld] = feld === 'art' ? heutigerName(einzeilig(wert)) : einzeilig(wert);
+        continue;
+      }
+      if (teil[2]) {
+        continue; // andere Felder haben keine Nummer
+      }
       if (teil[1] === 'datum') {
         eintrag.datum = wert;
       }
@@ -226,18 +252,11 @@ export function leseMarkdown(text) {
       if (teil[1] === 'tagestyp') {
         eintrag.tagestyp = wert;
       }
-      if (teil[1] === 'auftragsart') {
-        eintrag.auftragsart = heutigerName(einzeilig(wert));
-      }
-      if (teil[1] === 'strasse') {
-        eintrag.strasse = einzeilig(wert);
-      }
-      if (teil[1] === 'stadtteil') {
-        eintrag.stadtteil = einzeilig(wert);
-      }
     }
     inhalt = inhalt.slice(kopf[0].length);
   }
+  // Aufträge der Reihe nach (Lücken in der Nummerierung werden übersprungen)
+  eintrag.auftraege = auftragNr.filter((auftrag) => auftrag && !istLeererAuftrag(auftrag));
   // Alte „ankunft_buero“ nach der Uhrzeit einsortieren (nur wenn das Feld noch frei ist)
   if (altAnkunft) {
     if (altAnkunft < '12:00' && !eintrag.ankunftMorgens) {

@@ -165,9 +165,19 @@ Handy.
       neu geschrieben. Service Worker → `v16`. Getestet mit nachgespielten
       Antworten (alter Lageplan-Eintrag → TOP, Handy-Ansicht).
 
+- [x] Schritt 17 – Mehrere Aufträge pro Tag (03.12.2026): Im Tagebuch je
+      Auftrag eine Auswahl, darunter Straße und Stadtteil (erscheinen erst mit
+      gewählter Auftragsart). Ist eine Auftragsart gewählt, gleitet darunter
+      die Auswahl für den nächsten Auftrag herein; leer = kein weiterer.
+      Datei: `auftragsart`/`strasse`/`stadtteil`, weitere mit `_2`, `_3` …
+      Kalender: Kürzel untereinander („GH FAB“), Tag schräg gestreift in allen
+      Farben; Tag-Fenster zeigt jeden Auftrag mit Ort. Getestet mit
+      nachgespielten Antworten (anlegen, alter Eintrag, 3 Aufträge, Auftrag
+      wieder leeren, Handy-Ansicht).
+
 Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, ~~2 Kürzel im
-Kalender (Lageplan → TOP)~~, 3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
-Auftrag, 4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
+Kalender (Lageplan → TOP)~~, ~~3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
+Auftrag~~, 4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
 Speichern nur unten, Kopfzeile scrollt überall weg), 5 fett/kursiv/
 unterstrichen, 6 Bilder (erst besprechen).
 
@@ -203,7 +213,6 @@ unterstrichen, 6 Bilder (erst besprechen).
 - Optionale Felder: Was lief nicht gut, Fun Fact, Stimmung 1–5
 - Eingang / Schnellerfassung mit Foto
 - ~~Auftragsart beim Tagesabschluss antippen~~ (fertig, Schritt 11)
-- Mehrere Auftragsarten an einem Tag (im Moment nur eine Auswahl)
 - Karte (Phase 3): Orte als Pins auf Straßenebene (Straßenmitte oder auf ca.
   100 m gerundete Koordinate), farbig nach Auftragsart – nie hausgenau.
   Später evtl. besuchte Straßen farbig einfärben (Straßenverläufe aus OSM).

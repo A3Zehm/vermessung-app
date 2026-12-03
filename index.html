@@ -59,12 +59,6 @@
             <input id="feld-datum" name="datum" type="date">
             <p id="eintrag-status" class="hinweis klein" aria-live="polite"></p>
 
-            <label for="feld-auftragsart">Auftragsart</label>
-            <!-- Wird von heute.js mit allen Auftragsarten gefüllt -->
-            <select id="feld-auftragsart" name="auftragsart">
-              <option value="">– keine Angabe –</option>
-            </select>
-
             <!-- Beide Ankunftszeiten nebeneinander -->
             <div class="ankunftzeile">
               <div>
@@ -83,16 +77,10 @@
               </div>
             </div>
 
-            <div class="ortzeile">
-              <div>
-                <label for="feld-strasse">Straße</label>
-                <input id="feld-strasse" name="strasse" type="text" maxlength="80" autocomplete="off" placeholder="ohne Hausnummer">
-              </div>
-              <div>
-                <label for="feld-stadtteil">Stadtteil</label>
-                <input id="feld-stadtteil" name="stadtteil" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Altona">
-              </div>
-            </div>
+            <!-- Aufträge des Tages: heute.js baut hier je Auftrag eine Auswahl
+                 mit Straße und Stadtteil darunter. Ist eine Auftragsart gewählt,
+                 erscheint darunter die Auswahl für den nächsten Auftrag. -->
+            <div id="auftraege" class="auftraege"></div>
           </div>
 
           <div class="karte">

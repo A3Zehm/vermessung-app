@@ -468,6 +468,27 @@ textarea {
   gap: 10px;
 }
 
+/* Aufträge des Tages: je Auftrag ein Block (Auswahl, darunter Straße/Stadtteil) */
+.auftrag-block + .auftrag-block {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--flaeche-hell);
+}
+
+/* Neuer Block bzw. neue Ortsfelder gleiten sanft herein */
+.auftrag-neu {
+  animation: auftrag-herein 0.25s ease-out;
+}
+
+@keyframes auftrag-herein {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auftrag-neu { animation: none; }
+}
+
 /* ---------- Verlauf: Monatskalender ---------- */
 .kalender {
   padding: 12px;
@@ -535,7 +556,8 @@ textarea {
 
 /* Tag mit Eintrag: Hintergrund in der Farbe der Auftragsart */
 .kal-eintrag {
-  background: color-mix(in srgb, var(--tagfarbe) 30%, transparent);
+  /* Mehrere Aufträge: verlauf.js setzt --tagverlauf (Streifen in allen Farben) */
+  background: var(--tagverlauf, color-mix(in srgb, var(--tagfarbe) 30%, transparent));
   border-color: var(--tagfarbe);
 }
 
@@ -549,9 +571,9 @@ textarea {
   overflow: hidden;
   font-size: 0.7rem;
   font-weight: 600;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere; /* mehrere Kürzel („GH FAB“) brechen untereinander um */
   color: var(--text-leise);
 }
 
@@ -639,6 +661,18 @@ textarea {
   color: var(--text-leise);
   font-size: 1.2rem;
   cursor: pointer;
+}
+
+/* Ein Auftrag im Tag-Fenster: Abzeichen und Ort in einer Zeile */
+.tag-auftrag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.tag-auftrag-ort {
+  font-size: 0.9rem;
 }
 
 .tag-art {
