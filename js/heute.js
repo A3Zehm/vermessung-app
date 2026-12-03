@@ -119,7 +119,7 @@ function neuerAuftragsBlock(auftrag, mitAnimation) {
   const strasse = textfeld('ohne Hausnummer');
   strasse.className = 'auftrag-strasse';
   strasse.value = auftrag.strasse || '';
-  const stadtteil = textfeld('z. B. Altona');
+  const stadtteil = textfeld('z. B. Innenstadt');
   stadtteil.className = 'auftrag-stadtteil';
   stadtteil.value = auftrag.stadtteil || '';
 

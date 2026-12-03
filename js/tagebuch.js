@@ -2,7 +2,7 @@
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
 //   { datum: "2026-11-27",
-//     auftraege: [{ art: "Grenzherstellung", strasse: "Musterweg", stadtteil: "Altona" },
+//     auftraege: [{ art: "Grenzherstellung", strasse: "Musterweg", stadtteil: "Innenstadt" },
 //                 { art: "Feinabsteckung", strasse: "", stadtteil: "" }],
 //     ankunftMorgens: "07:15", ankunftNachmittags: "16:45",
 //     gemacht: "…", gelernt: "…", morgen: "…" }

@@ -154,7 +154,7 @@ auftragsart: Lageplan
 ankunft_morgens: 07:15
 ankunft_nachmittags: 16:45
 strasse: Musterweg
-stadtteil: Altona
+stadtteil: Innenstadt
 ---
 
 # Tagesabschluss 15.01.2026

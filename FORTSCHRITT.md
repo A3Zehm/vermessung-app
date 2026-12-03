@@ -79,7 +79,7 @@ Handy.
       „Besondere Fälle“. Service Worker → `v4`. Getestet mit nachgespielten
       Antworten (Reihenfolge, Seiten ohne Kürzel, alter Bereich wird ignoriert,
       `reihenfolge` bleibt beim Speichern, eingeschleustes `<script>` nur als
-      Text, Handy-Ansicht). Startseiten (9 Auftragsarten je Baum + Geograf +
+      Text, Handy-Ansicht). Startseiten (9 Auftragsarten je Baum + eine Programm-Seite +
       Allgemeines, 23 Dateien) ins private Daten-Repo hochgeladen. App
       hochgeladen (v4 live).
 
