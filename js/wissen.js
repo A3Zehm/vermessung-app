@@ -12,6 +12,7 @@
 
 import { ladeZugang } from './einstellungen.js';
 import { ladeDateibaum, ladeDatei, speichereDatei } from './github.js';
+import { erstelleEditor } from './editor.js';
 import { zeigeMeldung, versteckeMeldung } from './anzeige.js';
 import { ladeAlleNotizen, alleNotizen, entferneNotiz, ordneZu } from './notizen-laden.js';
 import { zeitpunktDeutsch } from './notizen-daten.js';
@@ -51,6 +52,7 @@ const bereichDateien = new Map(); // Pfad der _bereich.md → { sha, bereich }
 const NEUER_BEREICH = '__neu__'; // Wert der Auswahl „+ Neuer Bereich …“
 
 const el = {};
+let editor = null; // Schreibfeld mit Fett/Kursiv/Unterstrichen (editor.js)
 
 // Kleiner Helfer: neues Element mit Klasse und (reinem!) Text anlegen.
 function neu(tag, klasse, text) {
@@ -317,7 +319,7 @@ function zeigeGeladeneSeite() {
 
 // Das Textfeld mit dem gespeicherten Stand der Seite füllen und zeigen
 function zeigeEditor() {
-  el.bearbInhalt.value = aktuell.seite.inhalt;
+  editor.setzeText(aktuell.seite.inhalt);
   bearbeitet = false;
   versteckeMeldung(el.bearbeitenMeldung);
   el.laden.hidden = true;
@@ -492,10 +494,11 @@ async function speichereSeite(ereignis) {
     titel: aktuell.seite.titel, // der Titel bleibt (wird beim Anlegen festgelegt)
     kuerzel: aktuell.seite.kuerzel, // wird nicht mehr angezeigt, bleibt aber in der Datei
     reihenfolge: aktuell.seite.reihenfolge, // bleibt, wie sie war
-    inhalt: el.bearbInhalt.value,
+    inhalt: editor.leseText(),
   };
   const seiteVorher = aktuell;
   el.bearbeitenBereich.disabled = true;
+  editor.sperre(true);
   melde(el.bearbeitenMeldung, 'Speichere …', 'info');
 
   try {
@@ -525,6 +528,7 @@ async function speichereSeite(ereignis) {
     melde(el.bearbeitenMeldung, fehler.message + ' Dein Text bleibt im Feld.', 'schlecht');
   } finally {
     el.bearbeitenBereich.disabled = false;
+    editor.sperre(false);
   }
 }
 
@@ -675,6 +679,7 @@ export function initWissen() {
   el.bearbeitenFormular = document.getElementById('wissen-bearbeiten-formular');
   el.bearbeitenBereich = document.getElementById('wissen-bearbeiten-bereich');
   el.bearbInhalt = document.getElementById('bearb-inhalt');
+  editor = erstelleEditor(el.bearbInhalt, document.getElementById('editor-leiste'));
   el.bearbeitenMeldung = document.getElementById('wissen-bearbeiten-meldung');
 
   el.knopfNeu.addEventListener('click', () => zeigeNeuFormular(true));

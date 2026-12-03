@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <!-- Handy-Ansicht: Breite = Bildschirmbreite, auch hinter Notch/Home-Balken nutzen -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- maximum-scale=1: iPhone zoomt beim Tippen nicht in Felder mit kleinerer Schrift
+       (mit zwei Fingern zoomen geht trotzdem) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 
   <!-- Inhaltsschutz (Content-Security-Policy):
        Der Browser führt nur Skripte und Styles aus, die von dieser Seite selbst kommen,
@@ -217,9 +219,14 @@
         <!-- Die Seite selbst: ein großes Textfeld, in dem man direkt schreibt -->
         <form id="wissen-bearbeiten-formular" class="karte formular seiten-editor" novalidate hidden>
           <fieldset id="wissen-bearbeiten-bereich" class="ohne-rahmen">
-            <label for="bearb-inhalt" class="unsichtbar">Text der Seite</label>
-            <textarea id="bearb-inhalt" rows="20"></textarea>
-
+            <!-- Knöpfe zum Formatieren (wirken auf den markierten Text) -->
+            <div id="editor-leiste" class="editor-leiste" role="toolbar" aria-label="Text formatieren">
+              <button type="button" class="editor-knopf editor-fett" data-format="bold" aria-label="Fett" aria-pressed="false">F</button>
+              <button type="button" class="editor-knopf editor-kursiv" data-format="italic" aria-label="Kursiv" aria-pressed="false">K</button>
+              <button type="button" class="editor-knopf editor-unterstrichen" data-format="underline" aria-label="Unterstrichen" aria-pressed="false">U</button>
+            </div>
+            <!-- Die Seite: ein Schreibfeld, das mit dem Text wächst (editor.js) -->
+            <div id="bearb-inhalt" class="editor" role="textbox" aria-multiline="true" aria-label="Text der Seite" spellcheck="true"></div>
 
             <div class="knopfreihe">
               <button type="submit" class="knopf">Speichern</button>

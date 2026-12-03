@@ -175,11 +175,23 @@ Handy.
       nachgespielten Antworten (anlegen, alter Eintrag, 3 Aufträge, Auftrag
       wieder leeren, Handy-Ansicht).
 
+- [x] Schritt 18 – Wissen am Handy und Formatieren (03.12.2026): Neues
+      Schreibfeld `js/editor.js` mit Knöpfen F (fett), K (kursiv), U
+      (unterstrichen); Formatierung direkt sichtbar, in der Datei als
+      `**…**`, `*…*`, `<u>…</u>`. Das Feld wächst mit dem Text. Am Handy:
+      Text über die volle Breite, Schrift 15 px, Speichern/Verwerfen nur ganz
+      unten, Knopfleiste bleibt beim Schreiben oben stehen. Kopfzeile
+      „Digitaler Kollege“ scrollt überall weg. Service Worker → `v18`.
+      Getestet mit nachgespielten Antworten (Laden mit Formatierung,
+      `<script>` nur als Text, Fett/Unterstrichen per Knopf, Einfügen von
+      HTML → nur Text, Speichern ändert sonst nichts außer `2 \* 3`,
+      Handy und PC).
+
 Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, ~~2 Kürzel im
 Kalender (Lageplan → TOP)~~, ~~3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
-Auftrag~~, 4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
-Speichern nur unten, Kopfzeile scrollt überall weg), 5 fett/kursiv/
-unterstrichen, 6 Bilder (erst besprechen).
+Auftrag~~, ~~4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
+Speichern nur unten, Kopfzeile scrollt überall weg)~~, ~~5 fett/kursiv/
+unterstrichen~~, 6 Bilder (noch nicht – erst später besprechen).
 
 ## Als Nächstes
 

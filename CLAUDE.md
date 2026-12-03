@@ -123,7 +123,9 @@ Deshalb:
   (`js/menue.js`): Wischen vom linken Rand (24 px) oder Menü-Knopf ☰ oben links;
   Tipp auf einen Reiter schließt sie. Darin auch das Minispiel (läuft nur bei
   offener Schublade). Große Tipp-Flächen (mind. 48 px), Schrift in
-  Eingabefeldern mind. 16 px, eine Spalte.
+  Eingabefeldern mind. 16 px (Ausnahme: Schreibfeld der Wissensseite 15 px;
+  `maximum-scale=1` im viewport-Tag verhindert das Hineinzoomen), eine Spalte.
+  Die Kopfzeile „Digitaler Kollege“ scrollt mit weg (seit 03.12.2026).
 - **Geräte-Unterschiede** über `js/geraet.js` (`istHandy()`,
   `istHomescreenApp()`, Klassen `ist-handy`/`ist-pc`/`ist-homescreen-app` am
   `<body>`).
@@ -242,8 +244,13 @@ reihenfolge: 2
   Allgemeines mit `## Notizen`.
 - Zugeordnete Notizen bleiben eigene Dateien in `notizen/` (Zeile `zugeordnet:`),
   die Seitendatei wird dafür nicht verändert (entschieden am 28.11.2026).
-- Der Seitentext wird nur im Textfeld (`value`) gezeigt; Namen und Titel nur mit
-  `createElement`/`textContent`. (`zerlegeInhalt` für eine spätere Leseansicht.)
+- Der Seitentext steht im Schreibfeld aus `js/editor.js` (contenteditable mit
+  Knöpfen **F**/*K*/U, seit 03.12.2026). In der Datei bleibt er Markdown:
+  `**fett**`, `*kursiv*`, `<u>unterstrichen</u>`; ein echtes Sternchen wird
+  als `\*` gespeichert. Das Feld wird nur mit `createElement`/Textknoten
+  aufgebaut und beim Speichern ausgelesen – nie über `innerHTML`; Einfügen
+  nimmt nur reinen Text. Zeilen mit `#` werden nur hervorgehoben.
+  Namen und Titel nur mit `createElement`/`textContent`.
 - Commit-Nachricht: `Wissen: <Überschrift>` bzw. `… aktualisiert` bzw.
   `Wissen: neue Seite <Überschrift>`.
 

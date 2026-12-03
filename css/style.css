@@ -409,15 +409,81 @@ textarea {
   content: "◦";
 }
 
-/* Wissensseite: ein großes Textfeld wie ein Dokument – direkt beschreibbar,
-   unten rechts mit der Maus größer/kleiner ziehbar */
-#bearb-inhalt {
+/* Wissensseite: ein großes Schreibfeld wie ein Dokument – direkt beschreibbar,
+   wächst mit dem Text (kein eigener Scrollbalken), mit Fett/Kursiv/Unterstrichen */
+.editor {
   min-height: 60vh;
-  overflow: auto;
-  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--flaeche-hell);
+  border-radius: 10px;
+  background: var(--hintergrund);
+  color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap; /* mehrere Leerzeichen bleiben stehen */
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.editor:focus {
+  border-color: var(--akzent);
+}
+
+.editor[contenteditable="false"] {
+  opacity: 0.6;
+}
+
+/* Zeilen, die mit # beginnen: als Überschrift hervorgehoben */
+.editor .editor-ueberschrift {
+  margin-top: 0.4em;
+  color: var(--akzent);
+  font-weight: 700;
+}
+
+.editor strong { font-weight: 700; }
+.editor em { font-style: italic; }
+.editor u { text-decoration: underline; }
+
+/* Knopfleiste über dem Feld. Solange man schreibt, bleibt sie oben stehen. */
+.editor-leiste {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px;
+  background: var(--flaeche);
+}
+
+.seiten-editor:focus-within .editor-leiste {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 8px;
+}
+
+.editor-knopf {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--flaeche-hell);
+  border-radius: 8px;
+  background: var(--hintergrund);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.editor-fett { font-weight: 800; }
+.editor-kursiv { font-style: italic; font-family: Georgia, serif; }
+.editor-unterstrichen { text-decoration: underline; }
+
+.editor-knopf[aria-pressed="true"] {
+  border-color: var(--akzent);
+  background: var(--akzent-zart);
+  color: var(--akzent);
 }
 
 .seiten-editor .knopfreihe {
@@ -1162,11 +1228,9 @@ textarea {
     --schublade: min(85vw, 340px);
   }
 
-  /* Kopfzeile bleibt oben stehen, links der Menü-Knopf */
+  /* Kopfzeile mit dem Menü-Knopf links. Sie scrollt mit dem Inhalt weg
+     (03.12.2026); das Menü geht immer auch mit Wischen vom linken Rand. */
   .kopf {
-    position: sticky;
-    top: 0;
-    z-index: 20;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1286,5 +1350,46 @@ textarea {
 
   .minispiel {
     margin-top: 16px;
+  }
+}
+
+/* ==========================================================================
+   Wissensseite am Handy: Text über die volle Breite, etwas kleinere Schrift,
+   Speichern/Verwerfen nur ganz unten (schwimmen nicht mit). 03.12.2026
+   ========================================================================== */
+@media (max-width: 899px) {
+  #seite-wissen .seiten-editor {
+    margin-right: -12px;
+    margin-left: -12px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  #bearb-inhalt {
+    min-height: 50vh;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 15px; /* kein Hineinzoomen dank maximum-scale im viewport-Tag */
+    line-height: 1.5;
+  }
+
+  .editor-leiste {
+    padding-right: 6px;
+    padding-left: 6px;
+    background: var(--hintergrund);
+  }
+
+  .seiten-editor .knopfreihe {
+    position: static;
+    margin: 16px 4px 0;
+    padding: 0;
+    background: none;
+  }
+
+  #wissen-bearbeiten-meldung {
+    margin: 8px 4px 0;
   }
 }
