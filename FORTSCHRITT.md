@@ -1,6 +1,6 @@
 # FORTSCHRITT.md
 
-Stand: 28.11.2026
+Stand: 03.12.2026
 
 > Diese Datei liegt im öffentlichen Repository – hier stehen keine privaten Angaben.
 
@@ -151,6 +151,17 @@ Handy.
       der Schublade (läuft nur, wenn offen). `js/geraet.js` für Unterschiede
       Handy/PC/Homescreen-App. Service Worker → `v14`. Getestet in Edge als
       iPhone 15 (393 × 852, Touch) und am PC (unverändert).
+
+- [x] Schritt 15 – Tag-Fenster im Verlauf (03.12.2026): Die obere Zeile mit
+      Datum und ✕ bleibt beim Scrollen stehen, nur der Text darunter scrollt
+      (iPhone: Höhe nach sichtbarer Fläche, `100dvh`). Service Worker → `v15`.
+      Getestet in der Handy-Ansicht (375 × 812) mit langem Text.
+
+Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, 2 Kürzel im
+Kalender (Lageplan → TOP), 3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
+Auftrag, 4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
+Speichern nur unten, Kopfzeile scrollt überall weg), 5 fett/kursiv/
+unterstrichen, 6 Bilder (erst besprechen).
 
 ## Als Nächstes
 

@@ -595,6 +595,7 @@ textarea {
 .tag-fenster {
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px); /* iPhone: sichtbare Höhe ohne Safari-Leisten */
   padding: 20px;
   border: 1px solid var(--flaeche-hell);
   border-radius: var(--rund);
@@ -611,7 +612,15 @@ textarea {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  /* Kopf mit dem ✕ bleibt beim Scrollen oben stehen, nur der Text darunter
+     scrollt. Der negative Rand deckt den Innenabstand des Fensters mit ab. */
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  margin: -20px -20px 10px;
+  padding: 20px 20px 10px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--flaeche-hell);
 }
 
 .tag-fenster-kopf h3 {
