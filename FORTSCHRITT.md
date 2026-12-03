@@ -185,7 +185,7 @@ Handy.
       Getestet mit nachgespielten Antworten (Laden mit Formatierung,
       `<script>` nur als Text, Fett/Unterstrichen per Knopf, Einfügen von
       HTML → nur Text, Speichern ändert sonst nichts außer `2 \* 3`,
-      Handy und PC).
+      Handy und PC). Schritte 15–18 hochgeladen (v18 live, 03.12.2026).
 
 Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, ~~2 Kürzel im
 Kalender (Lageplan → TOP)~~, ~~3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
