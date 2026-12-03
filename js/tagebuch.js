@@ -1,7 +1,7 @@
 // tagebuch.js – wandelt einen Tagesabschluss in Markdown um und zurück.
 //
 // Ein Tagesabschluss im Programm ist ein einfaches Objekt:
-//   { datum: "2026-11-27", auftragsart: "Lageplan",
+//   { datum: "2026-11-27", auftragsart: "Grenzherstellung",
 //     ankunftMorgens: "07:15", ankunftNachmittags: "16:45",
 //     strasse: "Musterweg", stadtteil: "Altona",
 //     gemacht: "…", gelernt: "…", morgen: "…" }
@@ -27,28 +27,48 @@ export const FRAGEN = [
 // Nur noch für ältere Einträge (siehe oben)
 export const TAGESTYPEN = ['Außendienst', 'Innendienst'];
 
-// Auftragsarten zum Auswählen, jede mit eigener Farbe (für den Kalender im Verlauf).
+// Auftragsarten zum Auswählen, jede mit eigener Farbe (für den Kalender im
+// Verlauf) und einem Kürzel (steht im Kalender statt des langen Namens).
 // Reihenfolge wie im Konzept; dazu Tage ohne Messung.
 export const AUFTRAGSARTEN = [
-  { name: 'Lageplan', farbe: '#2bb3a3' },
-  { name: 'Grenzherstellung', farbe: '#e5534b' },
-  { name: 'Teilung', farbe: '#e3893f' },
-  { name: 'Gebäudeeinmessung', farbe: '#5b8def' },
-  { name: 'Grobabsteckung', farbe: '#a371f7' },
-  { name: 'Feinabsteckung', farbe: '#d16ac6' },
-  { name: 'Grenzanzeige', farbe: '#e3b341' },
-  { name: 'Nivellement', farbe: '#57ab5a' },
-  { name: 'Digital-Nivellement', farbe: '#8ddb8c' },
-  { name: 'Innendienst (nur Büro)', farbe: '#8fa8ae' },
-  { name: 'Berufsschule', farbe: '#c69026' },
-  { name: 'Frei / Urlaub / krank', farbe: '#545d68' },
-  { name: 'Sonstiges', farbe: '#b0b8c0' },
+  { name: 'Topographische Vermessung', kuerzel: 'TOP', farbe: '#2bb3a3' },
+  { name: 'Grenzherstellung', kuerzel: 'GH', farbe: '#e5534b' },
+  { name: 'Teilung', kuerzel: 'T', farbe: '#e3893f' },
+  { name: 'Gebäudeeinmessung', kuerzel: 'AM', farbe: '#5b8def' },
+  { name: 'Grobabsteckung', kuerzel: 'GAB', farbe: '#a371f7' },
+  { name: 'Feinabsteckung', kuerzel: 'FAB', farbe: '#d16ac6' },
+  { name: 'Grenzanzeige', kuerzel: 'GA', farbe: '#e3b341' },
+  { name: 'Nivellement', kuerzel: 'NIV', farbe: '#57ab5a' },
+  { name: 'Digital-Nivellement', kuerzel: 'DNIV', farbe: '#8ddb8c' },
+  { name: 'Innendienst (nur Büro)', kuerzel: 'ID', farbe: '#8fa8ae' },
+  { name: 'Berufsschule', kuerzel: 'BS', farbe: '#c69026' },
+  { name: 'Frei / Urlaub / krank', kuerzel: 'FREI', farbe: '#545d68' },
+  { name: 'Sonstiges', kuerzel: 'SO', farbe: '#b0b8c0' },
 ];
+
+// Frühere Namen von Auftragsarten → heutiger Name. Alte Einträge werden beim
+// Lesen umbenannt und beim nächsten Speichern mit dem neuen Namen geschrieben.
+// „Lageplan“ ist dasselbe wie die Topographische Vermessung (03.12.2026).
+const ALTE_NAMEN = {
+  Lageplan: 'Topographische Vermessung',
+};
+
+// Alter Name → heutiger Name (alles andere bleibt, wie es ist)
+export function heutigerName(auftragsart) {
+  return Object.hasOwn(ALTE_NAMEN, auftragsart) ? ALTE_NAMEN[auftragsart] : auftragsart;
+}
 
 // Farbe einer Auftragsart (unbekannte oder leere: null)
 export function farbeVon(auftragsart) {
-  const art = AUFTRAGSARTEN.find((eintrag) => eintrag.name === auftragsart);
+  const art = AUFTRAGSARTEN.find((eintrag) => eintrag.name === heutigerName(auftragsart));
   return art ? art.farbe : null;
+}
+
+// Kürzel einer Auftragsart, z. B. „GH“. Unbekannte (von Hand in die Datei
+// geschrieben) erscheinen mit ihrem Namen, leere als "".
+export function kuerzelVon(auftragsart) {
+  const art = AUFTRAGSARTEN.find((eintrag) => eintrag.name === heutigerName(auftragsart));
+  return art ? art.kuerzel : String(auftragsart || '');
 }
 
 // Freitext für den Dateikopf: eine Zeile, nicht zu lang
@@ -207,7 +227,7 @@ export function leseMarkdown(text) {
         eintrag.tagestyp = wert;
       }
       if (teil[1] === 'auftragsart') {
-        eintrag.auftragsart = einzeilig(wert);
+        eintrag.auftragsart = heutigerName(einzeilig(wert));
       }
       if (teil[1] === 'strasse') {
         eintrag.strasse = einzeilig(wert);

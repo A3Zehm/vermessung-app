@@ -15,6 +15,7 @@ import {
   FRAGEN,
   AUFTRAGSARTEN,
   farbeVon,
+  kuerzelVon,
   heuteAlsText,
   datumAusPfad,
   datumMitWochentag,
@@ -104,7 +105,8 @@ function baueKalender() {
         genutzteArten.add(art);
       }
       if (art) {
-        knopf.append(neu('span', 'kal-art', art));
+        // Im Kalender nur das Kürzel (z. B. „GH“), der volle Name steht in der Legende
+        knopf.append(neu('span', 'kal-art', kuerzelVon(art)));
       }
       beschreibung += ', Eintrag' + (art ? ': ' + art : '');
     }
@@ -119,7 +121,7 @@ function baueKalender() {
     const punkt = neu('span', 'legende-eintrag');
     const farbe = neu('span', 'legende-farbe');
     farbe.style.setProperty('--tagfarbe', art.farbe);
-    punkt.append(farbe, neu('span', '', art.name));
+    punkt.append(farbe, neu('span', '', art.kuerzel + ' – ' + art.name));
     return punkt;
   });
   el.legende.replaceChildren(...legende);

@@ -543,11 +543,12 @@ textarea {
   color: var(--text);
 }
 
-/* Name der Auftragsart klein im Feld (nur wenn Platz ist) */
+/* Kürzel der Auftragsart (z. B. „GH“) klein im Feld */
 .kal-art {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;

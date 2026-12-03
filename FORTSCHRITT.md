@@ -157,8 +157,16 @@ Handy.
       (iPhone: Höhe nach sichtbarer Fläche, `100dvh`). Service Worker → `v15`.
       Getestet in der Handy-Ansicht (375 × 812) mit langem Text.
 
-Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, 2 Kürzel im
-Kalender (Lageplan → TOP), 3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
+- [x] Schritt 16 – Kürzel im Kalender (03.12.2026): Jede Auftragsart hat ein
+      Kürzel (`kuerzel` in `AUFTRAGSARTEN`, `kuerzelVon` in `tagebuch.js`); im
+      Kalender steht nur das Kürzel, die Legende zeigt „GH – Grenzherstellung“.
+      „Lageplan“ heißt jetzt „Topographische Vermessung“ (TOP); alte Einträge
+      werden beim Lesen umbenannt (`heutigerName`) und beim nächsten Speichern
+      neu geschrieben. Service Worker → `v16`. Getestet mit nachgespielten
+      Antworten (alter Lageplan-Eintrag → TOP, Handy-Ansicht).
+
+Wünsche vom 03.12.2026, Reihenfolge: ~~1 Kreuz im Tag-Fenster~~, ~~2 Kürzel im
+Kalender (Lageplan → TOP)~~, 3 mehrere Aufträge pro Tag mit Straße/Stadtteil je
 Auftrag, 4 Wissen am Handy platzsparender (volle Breite, kleinere Schrift,
 Speichern nur unten, Kopfzeile scrollt überall weg), 5 fett/kursiv/
 unterstrichen, 6 Bilder (erst besprechen).
